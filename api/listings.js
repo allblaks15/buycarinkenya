@@ -39,7 +39,7 @@ export const GET = route(async (req) => {
   const limit = Math.min(PAGE, Number(q.get('limit')) || PAGE);
   const rows = await sql.query(`SELECT *, count(*) OVER() AS total FROM listings WHERE ${where.join(' AND ')} ORDER BY ${order}, id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`, args);
   return json({ listings: rows.map(publicListing), total: Number(rows[0]?.total || 0), page, pages: Math.ceil((rows[0]?.total || 0) / limit) },
-    200, { 'cache-control': 'public, s-maxage=30, stale-while-revalidate=120' });
+    200, { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=86400' });
 });
 
 async function own(id, email) {

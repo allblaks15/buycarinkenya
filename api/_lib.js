@@ -45,8 +45,9 @@ export async function body(req) {
 }
 export class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
 // Wrap a handler so thrown HttpErrors become JSON responses
-export const route = (fn) => async (req) => {
-  try { await db(); return await fn(req); } catch (e) {
+// { db: false } skips the schema check so requests that may not need the database (e.g. anonymous visitors) never wake it
+export const route = (fn, { db: useDb = true } = {}) => async (req) => {
+  try { if (useDb) await db(); return await fn(req); } catch (e) {
     if (e instanceof HttpError) return fail(e.status, e.message);
     console.error(e);
     return fail(500, 'Something went wrong. Please try again.');

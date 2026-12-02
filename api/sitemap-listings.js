@@ -8,5 +8,5 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${rows.map((l) => `<url><loc>${esc(listingUrl(l))}</loc><lastmod>${new Date(l.updated_at).toISOString().slice(0, 10)}</lastmod><priority>0.7</priority>${(l.photos || []).slice(0, 5).map((p) => `<image:image><image:loc>${esc(p.url)}</image:loc><image:title>${esc(`${listingTitle(l)} for sale in ${l.location}`)}</image:title></image:image>`).join('')}</url>`).join('\n')}
 </urlset>`;
-  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, s-maxage=600, stale-while-revalidate=3600' } });
+  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400' } });
 }

@@ -4,7 +4,7 @@ import { sql, db, esc, kes, listingTitle, listingUrl, statusOf, SITE } from './_
 
 let shell;
 const getShell = async (origin) => (shell ||= fetch(`${origin}/_shell/listing.html`).then((r) => { if (!r.ok) throw new Error('shell ' + r.status); return r.text(); }).catch((e) => { shell = null; throw e; }));
-const html = (s, status = 200, cache = 'public, s-maxage=60, stale-while-revalidate=300') => new Response(s, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cache } });
+const html = (s, status = 200, cache = 'public, s-maxage=300, stale-while-revalidate=86400') => new Response(s, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cache } });
 
 const waIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 12.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1a8 8 0 0 1-4.1-3.6c-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4l-.6-.4z"/></svg>';
 const phoneIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
@@ -19,7 +19,7 @@ export async function GET(req) {
   } catch (e) { console.error(e); return html('<h1>Temporarily unavailable</h1><p>Please try again in a minute.</p>', 503, 'no-store'); }
   if (!l) {
     const nf = await fetch(`${url.origin}/404.html`).then((r) => r.text()).catch(() => '<h1>Not found</h1>');
-    return html(nf, 404, 'public, s-maxage=30');
+    return html(nf, 404, 'public, s-maxage=300');
   }
   await sql`UPDATE listings SET views = views + 1 WHERE id = ${l.id}`.catch(() => {});
 

@@ -3,9 +3,14 @@
 //   POST { action: 'request', email }     -> emails a 6-digit code
 //   POST { action: 'verify', email, code} -> sets the session cookie
 //   POST { action: 'logout' }
-import { route, body, json, fail, sql, currentUser, sessionCookie, clearCookie, newCode, hashCode, normEmail, validEmail, sendMail, roleOf, SITE, HttpError } from './_lib.js';
+import { route, db, body, json, fail, sql, currentUser, sessionCookie, clearCookie, newCode, hashCode, normEmail, validEmail, sendMail, roleOf, SITE, HttpError } from './_lib.js';
 
-export const GET = route(async (req) => { const u = currentUser(req); return json({ user: u && { ...u, role: await roleOf(u.email) } }); });
+export const GET = route(async (req) => {
+  const u = currentUser(req);
+  if (!u) return json({ user: null }); // signed-out visitors: no database call
+  await db();
+  return json({ user: { ...u, role: await roleOf(u.email) } });
+}, { db: false });
 
 export const POST = route(async (req) => {
   if (!process.env.SESSION_SECRET) throw new HttpError(503, 'Sign-in is not set up yet.');

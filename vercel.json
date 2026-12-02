@@ -6,20 +6,68 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.buycarinkenya.co.ke" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.buycarinkenya.co.ke"
+        }
+      ],
       "destination": "https://buycarinkenya.co.ke/:path*",
       "permanent": true
     },
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/:path*/index.html", "destination": "/:path*/", "permanent": true },
-    { "source": "/used-cars/:slug([a-z0-9-]+)", "destination": "/used-cars/:slug/", "permanent": true }
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*/index.html",
+      "destination": "/:path*/",
+      "permanent": true
+    },
+    {
+      "source": "/used-cars/:slug([a-z0-9-]+)",
+      "destination": "/used-cars/:slug/",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/used-cars/:slug([a-z0-9-]+)/", "destination": "/api/listing-page?slug=:slug" },
-    { "source": "/sitemap-listings.xml", "destination": "/api/sitemap-listings" }
+    {
+      "source": "/used-cars/:slug([a-z0-9-]+)/",
+      "destination": "/api/listing-page?slug=:slug"
+    },
+    {
+      "source": "/sitemap-listings.xml",
+      "destination": "/api/sitemap-listings"
+    }
   ],
   "headers": [
-    { "source": "/_shell/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
-    { "source": "/(account|admin)/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Cache-Control", "value": "no-store" }] }
-  ]
+    {
+      "source": "/_shell/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(account|admin)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 10
+    }
+  }
 }
