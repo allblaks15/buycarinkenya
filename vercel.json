@@ -56,7 +56,17 @@
       "permanent": true
     },
     {
-      "source": "/import-from/:slug*",
+      "source": "/import-from/:slug/",
+      "destination": "/cars/",
+      "permanent": true
+    },
+    {
+      "source": "/import-from/:slug",
+      "destination": "/cars/",
+      "permanent": true
+    },
+    {
+      "source": "/import-from/",
       "destination": "/cars/",
       "permanent": true
     }
