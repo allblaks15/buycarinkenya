@@ -250,6 +250,7 @@
     $$('[data-money]', lf).forEach((i) => i.addEventListener('input', () => { const n = num(i.value); i.value = n ? Number(n).toLocaleString('en-KE') : ''; }));
 
     let pkgLocked = false;
+    const fixedKind = acct.dataset.fixedKind || '';
     const kindOf = () => (lf.querySelector('input[name=kind]:checked') || {}).value || 'sale';
     function setKind(kind) {
       $$('input[name=kind]', lf).forEach((r) => { r.checked = r.value === kind; });
@@ -350,6 +351,7 @@
       draft = null;
       // Chose Paystack on the pay step: the car is saved, now open checkout
       if (payOnline && r.listing) { location.href = (await api('/api/pay', { id: r.listing.id, package: r.listing.package })).url; return; }
+      if (fixedKind) { location.href = '/account/'; return; } // back to the dashboard to pay or see the listing
       if (location.hash) location.hash = ''; else await route();
     }
     const panel = (name) => { lf.hidden = name !== 'form'; payStep.hidden = name !== 'pay'; otpBox.hidden = name !== 'otp'; window.scrollTo(0, 0); };
@@ -408,14 +410,17 @@
     $('[data-otp-back]', acct).addEventListener('click', () => panel(draft && !editing ? 'pay' : 'form'));
     $('[data-otp-resend]', acct).addEventListener('click', async (e) => { busy(e.target, true, 'Sending…'); try { await requestCode(draft.email.trim()); } catch (err) { showErr(otpForm, err.message); } finally { busy(e.target, false); } });
     $('[data-signin-link]', acct).addEventListener('click', (e) => { e.preventDefault(); location.hash = ''; });
-    $$('[data-back]', acct).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (user) location.hash = ''; else location.href = '/sell-your-car/'; }));
+    $$('[data-back]', acct).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (fixedKind) location.href = user ? '/account/' : '/hire-out-your-car/'; else if (user) location.hash = ''; else location.href = '/sell-your-car/'; }));
 
     async function route() {
       if (!user) {
         try { user = (await api('/api/auth')).user; } catch { user = null; }
       }
       setAnon();
-      const h = location.hash;
+      let h = location.hash;
+      // /list-car-for-hire/ always shows the hire form; old /account/#new-hire links move there
+      if (fixedKind && !h.startsWith('#edit-')) h = '#new-hire';
+      if (!fixedKind && h === '#new-hire') { location.replace('/list-car-for-hire/'); return; }
       if (!user) {
         if (h === '#new' || h === '#new-hire') { if (!draft) fillForm(null, h === '#new-hire' ? 'hire' : 'sale'); show('form'); return; }
         show('login'); emailForm.hidden = false; codeForm.hidden = true; return;

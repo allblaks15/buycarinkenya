@@ -120,7 +120,7 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
   const kshs = (n) => 'KSh ' + n.toLocaleString('en');
   const pkgCards = (cta) => `<div class="pkg-grid">${PACKAGES.map((p) => `<div class="pkg-card${p.tag === 'Sell your car faster' ? ' pkg-hot' : ''}">${p.tag ? `<span class="pkg-tag">${p.tag}</span>` : ''}<h3>${p.name}</h3><p class="price-big num">${kshs(p.price)}</p><p class="muted small" style="margin:0 0 12px">${p.blurb}</p>${cta ? `<a class="btn ${p.tag === 'Sell your car faster' ? 'btn-primary' : 'btn-ghost'} btn-block" href="/account/#new">Choose ${p.name.toLowerCase()}</a>` : ''}</div>`).join('')}</div>`;
   const pkgList = PACKAGES.map((p) => `${p.name} for ${kshs(p.price)}`).join(', ');
-  const pkgCardsHire = `<ul class="pkg-rows">${HIRE_PACKAGES.map((p) => `<li${p.tag ? ' class="hot"' : ''}><span><b>${p.name}</b><small class="muted" style="color:var(--muted)">${p.blurb}</small></span><b class="num">${kshs(p.price)}</b></li>`).join('')}</ul><a class="btn btn-primary btn-block" href="/account/#new-hire">List my car for hire</a>`;
+  const pkgCardsHire = `<ul class="pkg-rows">${HIRE_PACKAGES.map((p) => `<li${p.tag ? ' class="hot"' : ''}><span><b>${p.name}</b><small class="muted" style="color:var(--muted)">${p.blurb}</small></span><b class="num">${kshs(p.price)}</b></li>`).join('')}</ul><a class="btn btn-primary btn-block" href="/list-car-for-hire/">List my car for hire</a>`;
   const sellFaq = [
     ['How much does it cost to sell my car?', `Choose a package when you post your car: ${pkgList}. You pay once per car, with no commission on the sale price.`],
     ['What happens when my package ends?', 'Your listing comes off the site automatically. You can renew it from your account at any time by choosing a package and paying again. The unlimited package never ends until you mark the car as sold.'],
@@ -281,13 +281,13 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
       <span class="eyebrow">Make money from your car</span>
       <h1>List your car for hire in Kenya</h1>
       <p class="lede">Turn your car into income. Car owners and car hire agents list cars for hire with their location, price per day and available days. People who need a car WhatsApp or call you directly.</p>
-      <div class="btns"><a class="btn btn-primary" href="/account/#new-hire">${I.car} List my car for hire</a><a class="btn btn-light" href="/car-hire/">See cars for hire</a></div>
+      <div class="btns"><a class="btn btn-primary" href="/list-car-for-hire/">${I.car} List my car for hire</a><a class="btn btn-light" href="/car-hire/">See cars for hire</a></div>
     </div>
     <div class="price-card">
       <span class="eyebrow" style="color:var(--accent)">Car hire packages</span>
       <ul class="pkg-rows">${HIRE_PACKAGES.map((p) => `<li${p.tag ? ' class="hot"' : ''}><span><b>${p.name}</b>${p.tag ? `<small>${p.tag}</small>` : ''}</span><b class="num">${kshs(p.price)}</b></li>`).join('')}</ul>
       <ul class="feature-list">${['Set your own price per day', 'Show your available days', 'Self-drive or with driver', 'Customers WhatsApp you directly'].map((t) => `<li>${I.check}<span>${t}</span></li>`).join('')}</ul>
-      <a class="btn btn-primary btn-block" href="/account/#new-hire">List my car for hire</a>
+      <a class="btn btn-primary btn-block" href="/list-car-for-hire/">List my car for hire</a>
     </div>
   </div>
 </div></section>
@@ -301,7 +301,7 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
   <div class="order-box pay-box"><h2 style="font-size:1.25rem;margin:0">Choose your package</h2>${pkgCardsHire}</div>
 </div></section>
 <section class="block"><div class="wrap"><div class="section-head"><div><h2>Car hire FAQs</h2></div></div>${faqHtml(faq)}</div></section>
-<section class="block"><div class="wrap"><div class="cta-band"><div><h2>Ready to earn from your car?</h2><p>List it for hire from KSh 450.</p></div><div class="btns"><a class="btn btn-light" href="/account/#new-hire">List my car for hire</a></div></div></div></section>`;
+<section class="block"><div class="wrap"><div class="cta-band"><div><h2>Ready to earn from your car?</h2><p>List it for hire from KSh 450.</p></div><div class="btns"><a class="btn btn-light" href="/list-car-for-hire/">List my car for hire</a></div></div></div></section>`;
     add(path, layout({ path, title: `List Your Car for Hire in Kenya & Earn | ${site.name}`, description: 'Make money from your car. List it for hire in Kenya from KSh 450 with your location, price per day and available days. Customers WhatsApp you directly.', body, priority: 0.9, jsonld: [cr.ld, faqLd(faq)] }));
   }
 
@@ -459,7 +459,11 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
   <script type="application/json" id="place-data">${JSON.stringify(PLACES).replace(/</g, '\\u003c')}</script>
 </section>
 </div>${script}`;
-    add(path, layout({ path, noindex: true, title: `Sell Your Car: My Account | ${site.name}`, description: 'Sign in to list your car for sale, manage your listings and mark cars as sold.', body, bar: 'none' }));
+    // Each kind of listing has its own page: /account/ for cars for sale (and the dashboard), /list-car-for-hire/ for cars for hire
+    const oneKind = body.replace('<fieldset data-kind-field>', '<fieldset data-kind-field hidden>');
+    add(path, layout({ path, noindex: true, title: `Sell Your Car: My Account | ${site.name}`, description: 'Sign in to list your car for sale, manage your listings and mark cars as sold.', body: oneKind, bar: 'none' }));
+    add('/list-car-for-hire/', layout({ path: '/list-car-for-hire/', noindex: true, title: `List Your Car for Hire | ${site.name}`, description: 'List your car for hire in Kenya: photos, price per day, available days and location. Customers WhatsApp you directly.',
+      body: oneKind.replace('data-page="account"', 'data-page="account" data-fixed-kind="hire"'), bar: 'none' }));
   }
 
   // ---------------------------------------------------------------- Admin
