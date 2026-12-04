@@ -279,7 +279,7 @@ ${homeMarket({ I })}
 
 <section class="block"><div class="wrap">
   <div class="section-head"><div><h2>Car price guides & tips</h2><p>Up-to-date car prices in Kenya and practical buying advice.</p></div><a class="link-arrow" href="/blog/">All guides →</a></div>
-  ${postGrid(posts.slice(0, 3))}
+  ${postGrid(posts.filter((p) => !/import|landed/i.test(p.excerpt + p.tag + p.title)).slice(0, 3))}
 </div></section>
 
 <section class="block"><div class="wrap"><div class="prose">
