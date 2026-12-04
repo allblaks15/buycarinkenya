@@ -164,9 +164,10 @@
     orderSelect?.addEventListener('change', () => setVariant(orderSelect.value));
     setVariant(current.id);
 
-    // order modal
+    // order modal (car pages are a price guide now and have none; kept for any page that still does)
     const modal = $('#order-modal');
     const form = $('#order-form');
+    if (modal && form) {
     const err = $('[data-form-error]', modal);
     $$('[data-open-order]').forEach((b) => b.addEventListener('click', () => { setVariant(current.id); openLayer(modal); }));
     $$('[data-close-modal]', modal).forEach((b) => b.addEventListener('click', () => closeLayer(modal)));
@@ -190,6 +191,7 @@
       s.innerHTML = successHtml(r, url, 'Order sent!') + '<button class="btn btn-ghost" type="button" data-close-modal>Close</button>';
       $('[data-close-modal]', s).addEventListener('click', () => closeLayer(modal));
     });
+    }
   }
 
   // ---------- import request wizard ----------
