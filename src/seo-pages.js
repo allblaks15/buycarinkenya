@@ -11,7 +11,7 @@ const TIERS = [
   { max: 700000, models: 'roughly 2006–2011 Toyota Vitz, Mazda Demio, Nissan Note, Honda Fit, Toyota Belta, Toyota Ist, Nissan Tiida, Toyota Probox and Corolla NZE',
     tip: 'This is the most popular budget for a first car in Kenya. Compact 1.0–1.5L Japanese hatchbacks are cheap to fuel and insure, and spare parts are in every town.' },
   { max: 1000000, models: 'roughly 2010–2014 Toyota Vitz and Passo, Honda Fit, Mazda Demio, Nissan Note, Toyota Axio and Fielder, Toyota Wish and Subaru Impreza',
-    tip: 'Around KES 1 million you can choose between a newer compact car or an older family saloon or station wagon. It is also where importing a fresh unit starts to make sense.' },
+    tip: 'Around KES 1 million you can choose between a newer compact car or an older family saloon or station wagon. It is also where nearly new compact cars come within reach.' },
   { max: 1500000, models: 'Toyota Axio, Fielder, Premio and Allion, Mazda Axela, Honda Fit Hybrid, Toyota Noah, older Nissan X-Trail and Subaru Forester',
     tip: 'This budget opens up comfortable saloons, station wagons, 7-seaters and older compact SUVs. Check service history closely on hybrids and CVT gearboxes.' },
   { max: 2500000, models: 'Mazda CX-5, Subaru Forester, Nissan X-Trail, Honda Vezel, Toyota RAV4, Mazda Atenza and older Toyota Harrier',
@@ -69,6 +69,7 @@ export const seoLinks = {
   budgets: [...BUDGETS.map((n) => [`Cars under ${kesShort(n)}`, `/cars-under/${budgetSlug(n)}/`]), ['Cars 700k to 1 million', '/cars-under/700k-to-1-million/']],
   types: TYPES.map((t) => [t.h1.replace(' for sale in Kenya', ''), `/used-cars/type/${t.slug}/`]),
   towns: LOCS.map(([n]) => [`Cars for sale in ${n}`, `/cars-for-sale/${slug(n)}/`]),
+  hireTowns: LOCS.map(([n]) => [`Car hire in ${n}`, `/car-hire/${slug(n)}/`]),
   guides: [['How to sell a car in Kenya', '/sell-your-car/how-to-sell-a-car-in-kenya/'], ['Car valuation: how much is my car worth?', '/sell-your-car/car-valuation-kenya/'], ['How to buy a used car in Kenya', '/used-cars/buying-guide/'], ['Car financing in Kenya', '/used-cars/car-financing-kenya/']],
 };
 
@@ -88,17 +89,17 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
     add(path, layout({ path, title, description, body, priority, jsonld: [cr.ld, ...(faq.length ? [faqLd(faq)] : [])] }));
   };
   const byPop = (list) => [...list].sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || a.priceFrom - b.priceFrom);
-  const cheapestImport = Math.min(...cars.map((c) => c.priceFrom)) * 1e6;
+  const cheapestRecent = Math.min(...cars.map((c) => c.priceFrom)) * 1e6; // sample price of the cheapest recent model
 
   // ---------------------------------------------------------------- budgets
   const budgetLinks = seoLinks.budgets;
   for (const n of BUDGETS) {
     const t = tierOf(n); const short = kesShort(n); const path = `/cars-under/${budgetSlug(n)}/`;
-    const imports = byPop(cars.filter((c) => c.priceFrom * 1e6 <= n)).slice(0, 8);
+    const samples = byPop(cars.filter((c) => c.priceFrom * 1e6 <= n)).slice(0, 8);
     const h1 = `Cars under ${short} in Kenya`;
     const faq = [
       [`What is the best car under ${short} in Kenya?`, `Popular choices at this budget are ${t.models}. The best one is the cleanest example you can find with honest mileage and service history.`],
-      [`Can I import a car for ${short}?`, imports.length ? `Yes. Freshly imported models such as ${imports.slice(0, 3).map((c) => c.name).join(', ')} land from about ${M(Math.min(...imports.map((c) => c.priceFrom)))} including shipping, KRA duty and registration.` : `Usually not. Under the KEBS 8-year rule, imported cars land from about ${kesFull(Math.round(cheapestImport / 1000) * 1000)}, so at ${short} a locally used car is the better route.`],
+      [`Can I get a recent model for ${short}?`, samples.length ? `Yes. Recent models such as ${samples.slice(0, 3).map((c) => c.name).join(', ')} start from about ${M(Math.min(...samples.map((c) => c.priceFrom)))} in Kenya. See our car price guide for sample prices.` : `Usually not. Recent models start from about ${kesFull(Math.round(cheapestRecent / 1000) * 1000)} in Kenya, so at ${short} you are mostly looking at older locally used cars.`],
       [`How do I buy a car under ${short} safely?`, 'View the car in person, check the logbook against the seller\'s ID, run an NTSA search on eCitizen, get a mechanic to inspect it and sign a sale agreement before paying.'],
     ];
     page({ path, crumbsArr: [['Home', '/'], ['Cars for sale', '/used-cars/'], [`Under ${short}`, path]], h1,
@@ -107,8 +108,8 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
       intro: `<p>Looking to buy a car under ${kesFull(n)}? These are cars for sale across Kenya at ${short} or less, listed by private sellers and dealers, plus the models that usually fit this budget and how to buy safely.</p>`,
       sections: market(`max=${n}&sort=price_desc`, { title: `Cars for sale under ${short}` })
         + `<section class="block prose"><h2>Best cars under ${short} in Kenya</h2><p>At around ${short} you will mostly find ${t.models}. ${t.tip}</p>
-        ${imports.length ? `<h3>Import a car for ${short}</h3><p>These models land in Kenya from ${short} or less when imported fresh from Japan, the UK or South Africa, with shipping, duty and registration included.</p>` : `<p>Imported cars land from about ${kesFull(Math.round(cheapestImport / 1000) * 1000)} under the 8-year rule, so at this budget a locally used car is usually the better buy.</p>`}</section>
-        ${imports.length ? grid(imports) : ''}
+        ${samples.length ? `<h3>Sample prices: recent models from ${short}</h3><p>Indicative prices in Kenya for recent units of these models. Older units sell for less; compare the listings above.</p>` : `<p>Recent models start from about ${kesFull(Math.round(cheapestRecent / 1000) * 1000)} in Kenya, so at this budget an older locally used car is usually the better buy.</p>`}</section>
+        ${samples.length ? grid(samples) : ''}
         <section class="block prose"><h2>Tips for buying a car under ${short}</h2>${BUY_TIPS}</section>
         <section class="block"><h2>Browse by budget</h2>${linkList(budgetLinks.filter(([, u]) => u !== path))}</section>${sellBand()}`,
       faq, priority: 0.8 });
@@ -126,13 +127,13 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
   const typeLinks = seoLinks.types;
   for (const t of TYPES) {
     const path = `/used-cars/type/${t.slug}/`;
-    const imports = byPop(cars.filter(t.cat)).slice(0, 8);
+    const samples = byPop(cars.filter(t.cat)).slice(0, 8);
     page({ path, crumbsArr: [['Home', '/'], ['Cars for sale', '/used-cars/'], [t.name[0].toUpperCase() + t.name.slice(1), path]], h1: t.h1,
       title: `${t.h1} | ${site.name}`,
-      description: `${t.h1} from private sellers and dealers. Compare prices and photos, WhatsApp the seller, or import one from Japan or the UK.`,
+      description: `${t.h1} from private sellers and dealers. Compare prices and photos, WhatsApp the seller and see sample prices in Kenya.`,
       intro: `<p>${t.text}</p>`,
       sections: market(t.q, { title: `${t.name[0].toUpperCase() + t.name.slice(1)} for sale now` })
-        + (imports.length ? `<section class="block"><div class="section-head"><div><h2>Import ${t.name} to Kenya</h2><p>Landed prices including shipping, KRA duty and registration.</p></div></div>${grid(imports)}</section>` : '')
+        + (samples.length ? `<section class="block"><div class="section-head"><div><h2>Sample ${t.name} prices in Kenya</h2><p>Indicative prices for recent units. Older cars sell for less.</p></div><a class="link-arrow" href="/cars/">Car price guide →</a></div>${grid(samples)}</section>` : '')
         + `<section class="block prose"><h2>Buying ${t.name} safely</h2>${BUY_TIPS}</section><section class="block"><h2>More car types</h2>${linkList(typeLinks.filter(([, u]) => u !== path))}</section>${sellBand()}` });
   }
 
@@ -143,7 +144,7 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
     const faq = [
       [`Where can I buy a car in ${name}?`, `Browse cars for sale in ${name} on ${site.name} from private sellers and dealers, then WhatsApp or call the seller and arrange to view the car locally.`],
       [`How do I sell my car in ${name}?`, `Add your car on ${site.name} with photos and your price, choose ${county === name ? name : `${name} (${county} County)`} as the location and pick a package from KSh 450. Buyers in ${name} and across Kenya contact you directly.`],
-      [`Can I import a car and collect it in ${name}?`, `Yes. We import from Japan, the UK and South Africa, clear the car at Mombasa and deliver it to ${name} fully registered.`],
+      [`Can I hire a car in ${name}?`, `Yes. See <a href="/car-hire/${slugify(name)}/">car hire in ${name}</a> for cars from owners and car hire companies, with prices per day and available days.`],
     ];
     page({ path, crumbsArr: [['Home', '/'], ['Cars for sale', '/used-cars/'], [name, path]], h1: `Cars for sale in ${name}`,
       title: `Cars for Sale in ${name}: Buy & Sell Cars | ${site.name}`,
@@ -156,22 +157,42 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
       faq });
   }
 
+  // ---------------------------------------------------------------- car hire by town
+  const hireLinks = seoLinks.hireTowns;
+  for (const [name, q, county, about] of LOCS) {
+    const path = `/car-hire/${slugify(name)}/`;
+    const faq = [
+      [`How much is car hire in ${name}?`, `Owners set their own daily rates. Compare prices per day for cars for hire in ${name} above; small cars usually cost less per day than SUVs, vans and cars with a driver.`],
+      [`Can I hire a car with a driver in ${name}?`, `Yes. Many listings offer self-drive, with a driver or both. Filter by hire type on the car hire page.`],
+      [`How do I list my car for hire in ${name}?`, `Add your car with photos, choose ${county === name ? name : `${name} (${county} County)`} as the location, set your price per day and available days, and pick a package from KSh 450.`],
+    ];
+    page({ path, crumbsArr: [['Home', '/'], ['Car hire', '/car-hire/'], [name, path]], h1: `Car hire in ${name}`,
+      title: `Car Hire in ${name}: Self-Drive & With Driver | ${site.name}`,
+      description: `Car hire in ${name} from owners and car hire companies. Compare prices per day and available days, then WhatsApp the owner to book.`,
+      intro: `<p>Hire a car in ${name}, ${about} Cars are listed by owners and car hire companies with their price per day, available days and whether they come with a driver.</p>`,
+      sections: market(`kind=hire&${q}`, { title: `Cars for hire in ${name} now`, empty: `No cars for hire listed in ${name} yet. See car hire across Kenya, or list your own car for hire.` })
+        + `<section class="block prose"><h2>Make money from your car in ${name}</h2><p>Own a car in ${name}? List it for hire with your price per day and available days. Packages: 1 week (KSh 450), 2 weeks (KSh 750) or 1 month (KSh 950). Customers WhatsApp or call you directly.</p><p><a class="btn btn-primary" href="/hire-out-your-car/">List my car for hire in ${name}</a></p>
+        <h2>Hiring a car safely</h2><ul><li>Meet the owner and inspect the car before paying a deposit.</li><li>Confirm the car is insured for hire and check the logbook or company registration.</li><li>Agree dates, mileage limits, fuel, deposit and return time in a written hire agreement.</li><li>Take photos of the car's condition at pick-up and return.</li></ul></section>
+        <section class="block"><h2>Car hire in other towns</h2>${linkList(hireLinks.filter(([, u]) => u !== path))}</section>`,
+      faq });
+  }
+
   // ---------------------------------------------------------------- "<model> for sale in Kenya"
   for (const c of cars) {
     const path = `/used-cars/${c.slug}/`;
     const versions = c.variants.slice(0, 6).map((v) => v.name).join(', ');
     const faq = [
-      [`How much is a ${c.name} in Kenya?`, `Locally used ${c.name} prices depend on year, mileage and condition; see the cars for sale above. A freshly imported ${c.name} lands from about ${M(c.priceFrom)} including shipping, duty and registration.`],
+      [`How much is a ${c.name} in Kenya?`, `Locally used ${c.name} prices depend on year, mileage and condition; see the cars for sale above. Recent ${c.name} units sell from about ${M(c.priceFrom)} in Kenya.`],
       [`Is the ${c.name} a good car for Kenya?`, c.blurb],
       [`How do I sell my ${c.name}?`, `List it on ${site.name} with photos and your price from KSh 450. Buyers looking for a ${c.name} WhatsApp or call you directly.`],
     ];
     page({ path, crumbsArr: [['Home', '/'], ['Cars for sale', '/used-cars/'], [c.name, path]], h1: `${c.name} for sale in Kenya`,
       title: `${c.name} for Sale in Kenya | ${site.name}`,
-      description: `${c.name} for sale in Kenya from private sellers and dealers. Compare prices and photos, WhatsApp the seller, or import one from ${M(c.priceFrom)}.`,
-      intro: `<p>${esc(c.blurb)} Find a ${esc(c.name)} for sale in Kenya below, listed by private sellers and dealers, or import a fresh one from ${c.origin.join(', ').replace(/, ([^,]*)$/, ' or $1')}.</p>`,
-      sections: market(`make=${encodeURIComponent(c.make)}&model=${encodeURIComponent(c.model)}`, { title: `${esc(c.name)} cars for sale now`, empty: `No ${esc(c.name)} listed right now. Check back soon, see similar ${esc(BODIES[c.body].plural.toLowerCase())}, or import one.` })
-        + `<section class="block prose"><h2>${esc(c.name)} price in Kenya</h2><p>A freshly imported ${esc(c.name)} (${esc(c.years)} model years) lands in Kenya from about <b>${M(c.priceFrom)}</b> to <b>${M(c.priceTo)}</b> depending on the version (${esc(versions)}), including shipping, KRA duty, clearing and registration. Locally used units are usually cheaper; compare them in the listings above.</p>
-        <p><a class="btn btn-ghost" href="/cars/${c.slug}/">${esc(c.name)} versions, specs & import price →</a></p>
+      description: `${c.name} for sale in Kenya from private sellers and dealers. Compare prices and photos, WhatsApp the seller. Recent models from ${M(c.priceFrom)}.`,
+      intro: `<p>${esc(c.blurb)} Find a ${esc(c.name)} for sale in Kenya below, listed by private sellers and dealers, and compare sample prices.</p>`,
+      sections: market(`make=${encodeURIComponent(c.make)}&model=${encodeURIComponent(c.model)}`, { title: `${esc(c.name)} cars for sale now`, empty: `No ${esc(c.name)} listed right now. Check back soon, or see similar ${esc(BODIES[c.body].plural.toLowerCase())}.` })
+        + `<section class="block prose"><h2>${esc(c.name)} price in Kenya</h2><p>Recent ${esc(c.name)} units (${esc(c.years)} model years) sell in Kenya from about <b>${M(c.priceFrom)}</b> to <b>${M(c.priceTo)}</b> depending on the version (${esc(versions)}). Older and higher-mileage units are usually cheaper; compare them in the listings above.</p>
+        <p><a class="btn btn-ghost" href="/cars/${c.slug}/">${esc(c.name)} versions, specs & price guide →</a></p>
         <h2>Selling your ${esc(c.name)}?</h2><p>There are buyers for the ${esc(c.name)} across Kenya. <a href="/sell-your-car/">List your ${esc(c.model)}</a> from KSh 450 and buyers contact you directly.</p>
         <h2>What to check before you buy</h2>${BUY_TIPS}</section>
         <section class="block"><h2>More ${esc(c.make)} cars for sale</h2>${linkList(cars.filter((x) => x.make === c.make && x !== c).slice(0, 14).map((x) => [`${x.name} for sale`, `/used-cars/${x.slug}/`]))}</section>`,
@@ -198,15 +219,15 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
     'How to value a used car in Kenya: what affects second hand car prices, how to compare listings, professional valuation and pricing to sell fast.',
     `<p>Knowing what your car is worth helps you sell it quickly without leaving money on the table. Here is how to value a used car in Kenya.</p>
     <h2>What affects a used car's value</h2><ul><li><b>Model and demand:</b> popular Toyotas, Mazdas, Subarus and Nissans resell fastest.</li><li><b>Year and mileage:</b> lower mileage and newer year of manufacture add value.</li><li><b>Condition and history:</b> service records, accident history and the state of tyres, paint and interior.</li><li><b>Locally used vs foreign used:</b> fresh imports usually sell for more than locally used units of the same year.</li><li><b>Engine size and fuel:</b> economical engines and hybrids are in demand while fuel prices are high.</li></ul>
-    <h2>How to value your car</h2><ol><li>Search <a href="/used-cars/">cars for sale</a> for the same model, year range and mileage and note the asking prices.</li><li>Check what a freshly imported unit costs in our <a href="/cars/">import catalogue</a>; a locally used car usually sells below that.</li><li>Adjust for condition, history and extras like a sunroof or new tyres.</li><li>For insurance or financing, get a formal valuation report from an insurer-approved motor valuer.</li></ol>
+    <h2>How to value your car</h2><ol><li>Search <a href="/used-cars/">cars for sale</a> for the same model, year range and mileage and note the asking prices.</li><li>Check the sample prices for recent units in our <a href="/cars/">car price guide</a>; a locally used car usually sells below that.</li><li>Adjust for condition, history and extras like a sunroof or new tyres.</li><li>For insurance or financing, get a formal valuation report from an insurer-approved motor valuer.</li></ol>
     <h2>Price to sell</h2><p>Set your asking price slightly above the lowest price you will accept, and be ready to show service records. A clean car with honest photos and a fair price sells fastest.</p>
     <p>KRA's Current Retail Selling Price (CRSP) list is used to calculate import duty, not to value locally used cars, so do not use it as your selling price.</p>`,
     [['Is there a free car valuation in Kenya?', `You can do your own free valuation by comparing similar cars for sale on ${site.name}. A formal valuation report from an approved valuer usually costs a fee.`],
       ['Does accident history reduce value?', 'Yes. Buyers pay more for accident-free cars. Be honest about any accident; on Buy Car in Kenya you state accident history on your listing.']]);
   guide('/used-cars/buying-guide/', ['Cars for sale', '/used-cars/'], 'How to buy a used car in Kenya', `How to Buy a Used Car in Kenya Safely | ${site.name}`,
     'Buying a second hand car in Kenya: locally used vs foreign used, NTSA search, logbook checks, inspection, sale agreement, financing and avoiding scams.',
-    `<p>Whether you are buying from a private seller, a dealer or importing, these steps help you buy a used car in Kenya with confidence.</p>
-    <h2>Locally used vs foreign used</h2><p><b>Locally used</b> cars have already been driven in Kenya, are cheaper and can be bought immediately, but you need to check their history carefully. <b>Foreign used</b> (freshly imported) cars usually have lower mileage and a verifiable auction sheet, but cost more and take weeks to arrive. Browse <a href="/used-cars/">cars for sale</a> or <a href="/cars/">import a car</a>.</p>
+    `<p>Whether you are buying from a private seller or a dealer, these steps help you buy a used car in Kenya with confidence.</p>
+    <h2>Locally used vs foreign used</h2><p><b>Locally used</b> cars have already been driven in Kenya, are cheaper and can be bought immediately, but you need to check their history carefully. <b>Foreign used</b> (freshly imported) cars usually have lower mileage and a verifiable auction sheet, and cost more. Browse <a href="/used-cars/">cars for sale</a> and compare <a href="/cars/">sample prices in Kenya</a>.</p>
     <h2>Checks before you pay</h2>${BUY_TIPS}
     <h2>Run an NTSA motor vehicle search</h2><p>On the NTSA portal on eCitizen you can search a registration number to confirm the registered owner and whether there are caveats, such as a loan, before you buy.</p>
     <h2>Financing a car</h2><p>Banks, SACCOs and asset finance companies offer car loans and hire purchase. You typically pay a deposit, the lender holds the logbook until the loan is repaid, and comprehensive insurance and a tracking device are usually required. Compare the total cost, not just the monthly payment.</p>
@@ -221,8 +242,8 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
     <h2>SACCO car loans</h2><p>If you are a SACCO member, a car loan based on your savings can be cheaper than a bank loan. Ask your SACCO about its terms.</p>
     <h2>Logbook loans</h2><p>A logbook loan uses a car you already own as security. They are quick but often expensive, so use them carefully.</p>
     <h2>Typical requirements</h2><ul><li>National ID and KRA PIN</li><li>Bank statements, plus payslips or business records</li><li>A deposit</li><li>A valuation report for the car</li><li>Comprehensive insurance, and often a tracking device</li></ul>
-    <h2>Tips</h2><p>Compare the total cost of credit, not just the monthly payment; ask about early repayment; and make sure the car passes inspection before you sign. Then find your car in <a href="/used-cars/">cars for sale</a> or <a href="/cars/">import one</a>.</p>`,
+    <h2>Tips</h2><p>Compare the total cost of credit, not just the monthly payment; ask about early repayment; and make sure the car passes inspection before you sign. Then find your car in <a href="/used-cars/">cars for sale</a>.</p>`,
     [['Can I buy a locally used car on finance in Kenya?', 'Yes. Many lenders finance locally used cars, usually subject to the car\'s age, a valuation and comprehensive insurance.'],
-      ['Can I finance an imported car?', 'Yes. Import financing is available from some lenders; the car is usually valued after it lands and is registered jointly with the lender.']]);
+      ['Can I hire a car instead of buying?', 'Yes. See <a href="/car-hire/">car hire in Kenya</a> for cars from owners and car hire companies, by the day.']]);
 
 }

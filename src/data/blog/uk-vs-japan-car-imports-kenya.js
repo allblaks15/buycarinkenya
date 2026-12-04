@@ -57,7 +57,7 @@ ${table(['toyota-aqua', 'toyota-harrier', 'mercedes-benz-c-class', 'land-rover-r
 <h3>Hybrids</h3>
 <p>Japan, by far. It is the world leader in hybrids. Read our <a href="/blog/hybrid-and-electric-car-imports-kenya/">hybrid import guide</a>.</p>
 <h3>Pickups and tough SUVs</h3>
-<p>Consider South Africa for Hilux, Fortuner and Ranger. Read our <a href="/import-from/south-africa/">South Africa import page</a>.</p>
+<p>Consider South Africa for Hilux, Fortuner and Ranger. Read our <a href="/cars/">South Africa import page</a>.</p>
 
 ${h.specs('toyota-harrier', 'Japan example: Toyota Harrier versions')}
 
@@ -113,7 +113,7 @@ ${cta('Want quotes from both markets?', 'We will compare UK and Japan for your c
 <p>First, "UK cars are always better quality". In fact, condition depends on the individual car. Second, "Japanese cars have fake mileage". Most do not, and verification is straightforward. Third, "UK cars always rust". Many are clean, but inspection is essential. Moreover, "Japan only has small cars". In reality, Japan also offers Land Cruisers, Lexus and luxury MPVs.</p>
 
 <h2>What about South Africa?</h2>
-<p>South Africa is a third option, especially for pickups and body-on-frame SUVs. It ships fastest to Mombasa, at about two to four weeks. However, choice is narrower. Read our <a href="/import-from/south-africa/">South Africa import page</a> and <a href="/blog/cheap-alternatives-to-prado-harrier-cx5/">alternatives guide</a>.</p>
+<p>South Africa is a third option, especially for pickups and body-on-frame SUVs. It ships fastest to Mombasa, at about two to four weeks. However, choice is narrower. Read our <a href="/cars/">South Africa import page</a> and <a href="/blog/cheap-alternatives-to-prado-harrier-cx5/">alternatives guide</a>.</p>
 
 ${h.specs('toyota-land-cruiser-prado', 'Japan example: Toyota Prado versions')}
 

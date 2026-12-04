@@ -116,7 +116,7 @@ ${h.specs('toyota-corolla-fielder', 'Example: Corolla Fielder versions within th
 <p>We serve buyers across Nairobi, including Westlands, Kilimani, South B, South C, Syokimau and Ruaka. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos and Meru. At the coast, we serve Mombasa, Nyali and Malindi.</p>
 
 <h2>Start your import</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the 8-year rule.')}. You can also read our <a href="/how-to-import-a-car-to-kenya/">full import guide</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the 8-year rule.')}. You can also read our <a href="/blog/kra-import-duty-calculator-kenya/">full import guide</a>.</p>
 `,
     faq: [
       ['What is the 8-year rule for importing cars to Kenya?', 'KEBS rules require used vehicles to be less than eight years old from the year of first registration, as well as right-hand drive and inspected before shipping.'],

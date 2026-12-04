@@ -124,7 +124,7 @@ ${h.specs('toyota-aqua', 'Toyota Aqua: a high-mileage favourite')}
 <p>We serve buyers across Nairobi, including Kilimani, Westlands, South B, South C, Syokimau, Ruaka and Rongai. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos, Meru and Kakamega. At the coast, we serve Mombasa, Nyali and Malindi.</p>
 
 <h2>Talk to us</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want a verified-mileage car.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or browse <a href="/import-from/japan/">cars from Japan</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want a verified-mileage car.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or browse <a href="/blog/import-cars-from-japan-to-kenya/">cars from Japan</a>.</p>
 `,
     faq: [
       ['How can I check the real mileage of an ex-Japan car?', 'Use the chassis number to retrieve auction history and the export certificate. Compare those readings with the current odometer and the car\'s physical wear.'],

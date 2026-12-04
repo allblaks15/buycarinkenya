@@ -130,7 +130,7 @@ ${h.specs('toyota-aqua', 'Example: Toyota Aqua landed prices including clearing'
 <p>We serve buyers across Nairobi, including Westlands, Kilimani, Karen, South C, Syokimau and Ruaka. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos and Meru. At the coast, we serve Mombasa, Nyali, Kilifi and Malindi.</p>
 
 <h2>Talk to us</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about clearing at Mombasa.')}. You can also read our <a href="/how-to-import-a-car-to-kenya/">full import guide</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about clearing at Mombasa.')}. You can also read our <a href="/blog/kra-import-duty-calculator-kenya/">full import guide</a>.</p>
 `,
     faq: [
       ['How long does it take to clear a car at Mombasa?', 'With correct documents and prompt payment, often several working days to about a week after discharge. Problems can extend it.'],

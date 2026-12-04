@@ -153,7 +153,7 @@ ${cta('Want a G-Wagon with full history?', 'We will shortlist cars with verified
 <p>We serve buyers across Nairobi, including Karen, Runda, Muthaiga, Gigiri, Lavington, Kilimani and Westlands. We also serve Nakuru, Naivasha, Nanyuki, Eldoret and Kisumu. At the coast, we serve Mombasa, Nyali, Vipingo, Kilifi and Diani.</p>
 
 <h2>Talk to Buy Car in Kenya</h2>
-<p>Want a G-Wagon that is easier to own? Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want advice on G-Wagon running costs.')}. You can also read our <a href="/how-to-import-a-car-to-kenya/">import guide</a> or <a href="/contact/">contact us</a>.</p>
+<p>Want a G-Wagon that is easier to own? Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want advice on G-Wagon running costs.')}. You can also read our <a href="/blog/kra-import-duty-calculator-kenya/">import guide</a> or <a href="/contact/">contact us</a>.</p>
 `,
     faq: [
       ['How much fuel does a G-Wagon use in Kenya?', 'The G63 returns roughly 5–7 km/L on the highway and less in town. The G400d diesel returns about 9–11 km/L on the highway.'],

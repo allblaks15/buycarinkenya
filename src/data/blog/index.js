@@ -33,16 +33,16 @@ export function blogPosts({ cars, site, YEAR, MIN_YEAR, M, range, esc }) {
     waA: (text, label = site.phone) => `<a href="${wa(text)}" target="_blank" rel="noopener">${label}</a>`,
     telA: () => `<a href="tel:${tel}">${site.phone}</a>`,
     // inline call-to-action box
-    cta: (title, text, waText) => `<div class="note post-cta"><b>${title}</b> ${text} <a href="#order">Use the order form</a>, call ${h.telA()} or WhatsApp ${h.waA(waText || `Hi ${site.name}, ${title}`)}.</div>`,
+    cta: () => `<div class="note post-cta"><b>Looking for a car?</b> Browse <a href="/used-cars/">cars for sale in Kenya</a> from private sellers and dealers, <a href="/car-hire/">hire a car</a> by the day, or <a href="/sell-your-car/">sell yours</a> from KSh 450.</div>`,
     // "specifications by version" section written from catalogue data
     specs: (slug, heading) => {
       const m = car(slug);
       const lc = (t) => /^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
       const eng = (x) => x.cc ? `${(x.cc / 1000).toFixed(1)}-litre ${x.fuel.toLowerCase()} engine` : 'electric motor';
       return `<h2>${heading || `${m.name} specifications by version`}</h2>
-<p>Here is how each ${m.name} version we import compares. All of them seat ${m.seats}, and you can import them from ${m.origin.join(m.origin.length > 2 ? ', ' : ' or ').replace(/, (?=[^,]*$)/, ' or ')}.</p>
+<p>Here is how each ${m.name} version compares. All of them seat ${m.seats}.</p>
 ${m.variants.map((x, i) => `<p><b><a href="/cars/${slug}/${m.variants.length > 1 ? x.id + '/' : ''}">${m.name} ${trimV(m, x.name)}</a>.</b> This version uses a ${eng(x)} with ${x.hp} hp, a ${x.trans.toLowerCase()} gearbox and ${x.drive === '2WD' ? 'two-wheel drive' : x.drive === '4WD' ? 'four-wheel drive' : x.drive}. ${['In addition', 'Moreover', 'As a result', 'Similarly', 'Meanwhile', 'Furthermore'][i % 6]}, it returns about ${x.economy} and lands in Kenya at roughly <b>${range(...x.price)}</b>.${x.note ? ` Furthermore, compared with lower trims, it adds ${lc(x.note)}.` : ''}</p>`).join('\n')}
-${m.features.length ? `<p>Every ${m.name} we import includes these key features: ${m.features.map((f) => lc(f)).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.</p>` : ''}`;
+${m.features.length ? `<p>Every ${m.name} includes these key features: ${m.features.map((f) => lc(f)).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.</p>` : ''}`;
     },
     // price table for every version of the given models
     table: (slugs, caption) => `<div class="spec-table-wrap"><table class="spec post-table"><caption class="sr-only">${caption}</caption><thead><tr><th>Model & version</th><th>Engine</th><th>Est. landed price (KES)</th></tr></thead><tbody>${slugs.flatMap((s) => car(s).variants.map((v) => `<tr><th scope="row"><a href="/cars/${s}/${car(s).variants.length > 1 ? v.id + '/' : ''}">${car(s).name} ${trimV(car(s), v.name)}</a></th><td>${v.cc ? (v.cc / 1000).toFixed(1) + 'L ' : ''}${v.fuel}, ${v.hp} hp</td><td class="num nowrap"><b>${range(...v.price)}</b></td></tr>`)).join('')}</tbody></table></div>`,

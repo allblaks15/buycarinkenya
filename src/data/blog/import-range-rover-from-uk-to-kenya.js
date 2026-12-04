@@ -129,7 +129,7 @@ ${h.specs('land-rover-range-rover-sport', 'Range Rover Sport: the most popular U
 <p>We serve buyers across Nairobi, including Westlands, Karen, Runda, Muthaiga, Lavington, Kilimani, Kileleshwa, Upper Hill and Syokimau. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos, Kericho and Kitale. At the coast, we serve Mombasa, Nyali, Bamburi, Kilifi, Diani and Malindi.</p>
 
 <h2>Start your UK Range Rover import</h2>
-<p>Use the order form on this page or browse <a href="/make/land-rover/">all Land Rover models</a>. Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about importing a Range Rover from the UK.')}. You can also read our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a> and <a href="/import-from/uk/">import from UK page</a>.</p>
+<p>Use the order form on this page or browse <a href="/make/land-rover/">all Land Rover models</a>. Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about importing a Range Rover from the UK.')}. You can also read our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a> and <a href="/blog/import-cars-from-uk-to-kenya/">import from UK page</a>.</p>
 `,
     faq: [
       ['How much does it cost to import a Range Rover from the UK to Kenya?', `It depends on the model and year. For example, a Range Rover Sport HSE SDV6 lands at about ${P('land-rover-range-rover-sport', 'hse-3-0-sdv6')}, and an Evoque D180 SE at about ${P('land-rover-range-rover-evoque', 'd180-se')}. These include shipping, KRA duty, clearing and registration.`],

@@ -126,7 +126,7 @@ ${cta('Comparing a Defender and a Land Cruiser?', 'We can quote both on one page
 
 <h2>How to order a Land Rover Defender</h2>
 <p>Open the ${c(d, 'Land Rover Defender')} page, choose a version and tap "Order this spec". Alternatively, use the order form on this page. We reply with real cars and a free, all-inclusive quote.</p>
-<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the Land Rover Defender.')}. You can also browse <a href="/make/land-rover/">Land Rover models</a>, read our <a href="/blog/range-rover-price-in-kenya/">Range Rover price guide</a> or send an <a href="/import-request/">import request</a>.</p>
+<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the Land Rover Defender.')}. You can also browse <a href="/make/land-rover/">Land Rover models</a>, read our <a href="/blog/range-rover-price-in-kenya/">Range Rover price guide</a> or send an <a href="/used-cars/">import request</a>.</p>
 `,
     faq: [
       ['How much is a new Land Rover Defender in Kenya?', `A compliant new-generation Defender lands in Kenya from about ${F(d)} for a Defender 90 D250. The popular 110 D250 SE costs about ${P(d, '110-d250-se')}, and the 130 D300 costs about ${P(d, '130-d300-x-dynamic-8-seat')}.`],

@@ -29,9 +29,43 @@
       "source": "/used-cars/:slug([a-z0-9-]+)",
       "destination": "/used-cars/:slug/",
       "permanent": true
+    },
+    {
+      "source": "/car-hire/:slug([a-z0-9-]+)",
+      "destination": "/car-hire/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/import-request/",
+      "destination": "/used-cars/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-import-a-car-to-kenya/",
+      "destination": "/blog/kra-import-duty-calculator-kenya/",
+      "permanent": true
+    },
+    {
+      "source": "/import-from/japan/",
+      "destination": "/blog/import-cars-from-japan-to-kenya/",
+      "permanent": true
+    },
+    {
+      "source": "/import-from/uk/",
+      "destination": "/blog/import-cars-from-uk-to-kenya/",
+      "permanent": true
+    },
+    {
+      "source": "/import-from/:slug*",
+      "destination": "/cars/",
+      "permanent": true
     }
   ],
   "rewrites": [
+    {
+      "source": "/car-hire/:slug([a-z0-9-]+)/",
+      "destination": "/api/listing-page?slug=:slug&kind=hire"
+    },
     {
       "source": "/used-cars/:slug([a-z0-9-]+)/",
       "destination": "/api/listing-page?slug=:slug"

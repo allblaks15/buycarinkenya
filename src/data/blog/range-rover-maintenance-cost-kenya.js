@@ -138,7 +138,7 @@ ${cta('Want a low-maintenance Range Rover?', 'We will shortlist cars with full h
 <p>Compare models in our <a href="/blog/range-rover-price-in-kenya/">Range Rover price guide</a>, <a href="/blog/range-rover-sport-price-in-kenya/">Range Rover Sport guide</a>, <a href="/blog/range-rover-vogue-price-in-kenya/">Range Rover Vogue guide</a>, <a href="/blog/range-rover-velar-price-in-kenya/">Velar guide</a>, <a href="/blog/range-rover-evoque-price-in-kenya/">Evoque guide</a>, <a href="/blog/land-rover-defender-price-in-kenya/">Defender guide</a> and <a href="/blog/land-rover-discovery-price-in-kenya/">Discovery guide</a>.</p>
 
 <h2>Talk to Buy Car in Kenya</h2>
-<p>Want a Range Rover that is easier to own? Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want advice on Range Rover running costs.')}. You can also read our <a href="/how-to-import-a-car-to-kenya/">import guide</a>, browse <a href="/cars/">all cars</a> or <a href="/contact/">contact us</a>.</p>
+<p>Want a Range Rover that is easier to own? Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want advice on Range Rover running costs.')}. You can also read our <a href="/blog/kra-import-duty-calculator-kenya/">import guide</a>, browse <a href="/cars/">all cars</a> or <a href="/contact/">contact us</a>.</p>
 `,
     faq: [
       ['Is a Range Rover expensive to maintain in Kenya?', 'It costs more than a Japanese SUV, mainly because of parts prices, air suspension and diagnostic needs. However, a younger, well-maintained car with full history usually needs only routine servicing for several years.'],

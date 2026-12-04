@@ -4,7 +4,7 @@
 //   POST { action: 'approve' | 'reject' | 'unpublish', id, reason? }      admin or editor
 //   POST { action: 'delete', id } | { action: 'add_editor' | 'remove_editor', email }   admin only
 import { del } from '@vercel/blob';
-import { route, body, json, fail, sql, requireStaff, sendMail, normEmail, validEmail, listingTitle, listingUrl, STATUSES, SITE, PAYMENT, pkgOf, statusOf, LIVE, activate, HttpError } from './_lib.js';
+import { route, body, json, fail, sql, requireStaff, sendMail, normEmail, validEmail, listingTitle, listingUrl, STATUSES, SITE, PAYMENT, pkgOf, statusOf, LIVE, activate, listingPath, HttpError } from './_lib.js';
 
 export const GET = route(async (req) => {
   const me = await requireStaff(req);
@@ -16,7 +16,7 @@ export const GET = route(async (req) => {
     count(*) FILTER (WHERE ${EXPIRED})::int AS expired, count(*) FILTER (WHERE status = 'sold')::int AS sold, count(*) FILTER (WHERE status = 'awaiting_payment')::int AS awaiting_payment,
     count(*) FILTER (WHERE status = 'rejected')::int AS rejected FROM listings`);
   const editors = me.role === 'admin' ? await sql`SELECT email, added_by, created_at FROM editors ORDER BY created_at` : undefined;
-  return json({ me, listings: rows.map((l) => ({ ...l, status: statusOf(l), price: Number(l.price), title: listingTitle(l), url: `/used-cars/${l.slug}/`, package_name: pkgOf(l).name, package_price: pkgOf(l).price })), counts, editors });
+  return json({ me, listings: rows.map((l) => ({ ...l, status: statusOf(l), price: Number(l.price), title: listingTitle(l), url: listingPath(l), kind: l.kind || 'sale', package_name: pkgOf(l).name, package_price: pkgOf(l).price })), counts, editors });
 });
 
 const tell = (l, subject, text) => sendMail({ to: l.user_email, subject, text: `${text}\n\nManage your listings: ${SITE.url}/account/\n\n${SITE.name}` }).catch((e) => console.error('seller mail', e.message));

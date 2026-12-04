@@ -59,7 +59,7 @@ ${h.specs(r)}
 
 <h3>2. Low-mileage Vogue sourcing from Japan</h3>
 <p>Japanese Range Rovers are rare but often immaculate. Owners drive little and service at dealers. Furthermore, auction sheets document the condition in detail.</p>
-<p>We translate the sheet and arrange English conversion of the infotainment where needed. See our <a href="/import-from/japan/">Japan import page</a>.</p>
+<p>We translate the sheet and arrange English conversion of the infotainment where needed. See our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import page</a>.</p>
 
 <h3>3. Landed cost quotes for Nairobi buyers</h3>
 <p>Your quote includes the car, freight, insurance, KRA taxes, port charges, clearing and registration. As a result, there are no surprises at Mombasa.</p>

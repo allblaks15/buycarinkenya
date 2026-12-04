@@ -120,7 +120,7 @@ ${h.specs('honda-fit')}
 <p>We supply dealers and individuals across Nairobi, including Mombasa Road, Ngong Road, Kiambu Road and Thika Road. We also serve Nakuru, Eldoret, Kisumu, Kakamega, Thika, Nyeri, Meru, Machakos and Kitale. At the coast, we serve Mombasa and Malindi.</p>
 
 <h2>Talk to us</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about starting a car import business.')}. You can also read our <a href="/how-to-import-a-car-to-kenya/">full import guide</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about starting a car import business.')}. You can also read our <a href="/blog/kra-import-duty-calculator-kenya/">full import guide</a>.</p>
 `,
     faq: [
       ['Is a car import business profitable in Kenya?', 'It can be, if you buy well, clear efficiently and sell quickly. However, capital needs are high and exchange rates and duty changes can squeeze margins.'],

@@ -35,7 +35,7 @@ ${cta('Not sure which shipping method to choose?', 'We quote both RoRo and conta
 <h3>From the UK</h3>
 <p>RoRo ships from ports such as Southampton, Bristol and others usually take about five to seven weeks to Mombasa. Container shipments from ports such as Tilbury, Felixstowe or Southampton take similar time, sometimes with transhipment via other hubs.</p>
 <h3>From South Africa</h3>
-<p>Durban to Mombasa is the shortest route, usually about two to four weeks. Read our <a href="/import-from/south-africa/">South Africa import page</a>.</p>
+<p>Durban to Mombasa is the shortest route, usually about two to four weeks. Read our <a href="/cars/">South Africa import page</a>.</p>
 
 <h2>Shipping lines serving Mombasa</h2>
 <p>Several major RoRo operators carry vehicles to East Africa, and many global container lines call at Mombasa. Schedules and routes change, so the best line depends on timing and port of loading. Your importer should choose a reliable line with regular sailings. Moreover, they should track the vessel for you.</p>

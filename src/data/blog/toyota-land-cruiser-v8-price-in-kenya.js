@@ -40,18 +40,18 @@ ${table([lc2, lc3], 'Toyota Land Cruiser V8 landed prices in Kenya')}
 
 <h2>Why is the Toyota V8 so expensive in Kenya?</h2>
 <p>Three reasons push the V8 price up. First, <b>taxes</b>. Large engines attract the highest excise duty band. KRA also values the car on its CRSP list, which is high for Land Cruisers. Second, <b>demand</b>. Government, NGOs, safari operators and private buyers all compete for the same cars.</p>
-<p>Third, <b>resale value</b>. A well-kept V8 loses value slowly. Therefore, sellers in Nairobi rarely discount. That same strength works for you when you sell. For the full tax breakdown, read our <a href="/how-to-import-a-car-to-kenya/">car import guide</a>.</p>
+<p>Third, <b>resale value</b>. A well-kept V8 loses value slowly. Therefore, sellers in Nairobi rarely discount. That same strength works for you when you sell. For the full tax breakdown, read our <a href="/blog/kra-import-duty-calculator-kenya/">car import guide</a>.</p>
 
 <h2>Our services: Toyota Land Cruiser V8 imports across Kenya</h2>
 <p>We handle the entire import, from auction or dealer to your gate. Here is what Buy Car in Kenya does for V8 buyers in Nairobi, Mombasa, Nakuru, Kisumu and beyond.</p>
 
 <h3>1. Land Cruiser V8 import from Japan</h3>
 <p>Japan supplies the cleanest ZX and AX grades. Cars are graded at auction, and the auction sheet records every scratch. For example, a grade 4.5 LC300 ZX with 20,000 km is a common find.</p>
-<p>We bid through trusted auction partners and verify each sheet. Moreover, we translate the key details for you in plain English. Read more on our <a href="/import-from/japan/">import from Japan page</a>.</p>
+<p>We bid through trusted auction partners and verify each sheet. Moreover, we translate the key details for you in plain English. Read more on our <a href="/blog/import-cars-from-japan-to-kenya/">import from Japan page</a>.</p>
 
 <h3>2. V8 sourcing from the UK and South Africa</h3>
 <p>The UK offers right-hand-drive Land Cruisers with full service history. In contrast, South Africa offers tough African-spec units that ship to Mombasa in about two to four weeks. That makes it the fastest route.</p>
-<p>We compare all three markets for your budget. As a result, you get the best car for the money, not just the nearest one. See our <a href="/import-from/south-africa/">South Africa import page</a> and <a href="/import-from/uk/">UK import page</a>.</p>
+<p>We compare all three markets for your budget. As a result, you get the best car for the money, not just the nearest one. See our <a href="/cars/">South Africa import page</a> and <a href="/blog/import-cars-from-uk-to-kenya/">UK import page</a>.</p>
 
 <h3>3. All-inclusive V8 landed cost quotes in Nairobi</h3>
 <p>Our quote includes the car, freight, marine insurance, import duty, excise duty, VAT, IDF, RDL, port charges, clearing and registration. In other words, it is the full price.</p>
@@ -71,7 +71,7 @@ ${table([lc2, lc3], 'Toyota Land Cruiser V8 landed prices in Kenya')}
 
 <h3>7. Fleet orders, finance and armoured V8s</h3>
 <p>We handle single cars and fleet orders for companies, NGOs and county governments. Furthermore, we provide pro-forma invoices for bank asset finance and logbook loans.</p>
-<p>For security-sensitive clients, we can source factory or certified armoured Land Cruisers. These are specialist orders with longer lead times. Talk to us through the <a href="/import-request/">import request form</a> to start.</p>
+<p>For security-sensitive clients, we can source factory or certified armoured Land Cruisers. These are specialist orders with longer lead times. Talk to us through the <a href="/used-cars/">import request form</a> to start.</p>
 
 ${cta('Comparing LC200 and LC300?', 'We can quote both on one page.', 'Hi Buy Car in Kenya, please compare Land Cruiser 200 and 300 prices for me.')}
 

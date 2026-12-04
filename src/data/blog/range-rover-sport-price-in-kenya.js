@@ -62,7 +62,7 @@ ${h.specs(s)}
 
 <h3>2. Ex-Japan Range Rover Sport sourcing</h3>
 <p>Japan supplies fewer Range Rovers, but they are often exceptional. Japanese owners drive little, so mileage is usually low. Moreover, auction sheets record every mark on the body.</p>
-<p>Japanese cars may need English conversion of radio and navigation. We arrange that before delivery. See our <a href="/import-from/japan/">import from Japan page</a>.</p>
+<p>Japanese cars may need English conversion of radio and navigation. We arrange that before delivery. See our <a href="/blog/import-cars-from-japan-to-kenya/">import from Japan page</a>.</p>
 
 <h3>3. All-inclusive Range Rover Sport quotes in KES</h3>
 <p>Our quote covers the car, freight, insurance, import duty, excise duty, VAT, IDF, RDL, port charges, clearing and registration. In other words, one figure with no surprise top-ups.</p>
@@ -123,7 +123,7 @@ ${cta('Comparing a diesel and a hybrid Sport?', 'We can quote both on one page.'
 
 <h2>How to order a Range Rover Sport</h2>
 <p>Open the ${c(s, 'Range Rover Sport')} page, choose a version and tap "Order this spec". Alternatively, use the order form on this page. We reply with real cars and a free, all-inclusive quote.</p>
-<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the Range Rover Sport.')}. You can also browse all <a href="/make/land-rover/">Land Rover models</a>, read our <a href="/how-to-import-a-car-to-kenya/">import guide</a> or send an <a href="/import-request/">import request</a>.</p>
+<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the Range Rover Sport.')}. You can also browse all <a href="/make/land-rover/">Land Rover models</a>, read our <a href="/blog/kra-import-duty-calculator-kenya/">import guide</a> or send an <a href="/used-cars/">import request</a>.</p>
 `,
     faq: [
       ['How much is a Range Rover Sport in Kenya?', `In ${YEAR}, a compliant Range Rover Sport lands from about ${F(s)} for an HSE diesel. The HSE Dynamic P400 costs about ${P(s, 'hse-dynamic-p400')}, and the new-shape Autobiography D350 costs about ${P(s, 'autobiography-d350-l461')}.`],

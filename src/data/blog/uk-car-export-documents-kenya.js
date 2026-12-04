@@ -96,7 +96,7 @@ ${cta('Found a car in the UK?', 'Send us the registration for a free history che
 
 <h2>Step by step: the UK paperwork journey</h2>
 <p>Here is how paperwork flows on a typical UK import. First, you choose a car and we run history and MOT checks. Next, the dealer issues a purchase invoice and confirms VAT status. Then the car goes for KEBS-appointed pre-shipment inspection, and the certificate is issued.</p>
-<p>After that, the shipping line issues the bill of lading naming you or your company as consignee. Meanwhile, the export is recorded and the V5C process is completed. When the ship reaches Mombasa, the clearing agent lodges the customs entry with all documents. Finally, NTSA registration produces your Kenyan logbook. Read our <a href="/how-to-import-a-car-to-kenya/">full import guide</a>.</p>
+<p>After that, the shipping line issues the bill of lading naming you or your company as consignee. Meanwhile, the export is recorded and the V5C process is completed. When the ship reaches Mombasa, the clearing agent lodges the customs entry with all documents. Finally, NTSA registration produces your Kenyan logbook. Read our <a href="/blog/kra-import-duty-calculator-kenya/">full import guide</a>.</p>
 
 <h2>Names and details must match</h2>
 <p>Customs systems compare names, PINs and vehicle numbers across documents. Therefore, the consignee on the bill of lading should match the KRA PIN holder. Similarly, the chassis number must be identical on the invoice, inspection certificate and bill of lading. Even a single wrong character can cause delays.</p>
@@ -130,7 +130,7 @@ ${h.specs('land-rover-defender', 'Example: Land Rover Defender from the UK')}
 <p>We serve buyers across Nairobi, including Westlands, Karen, Runda, Kilimani, Lavington and Upper Hill. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos and Meru. At the coast, we serve Mombasa, Nyali, Kilifi and Malindi.</p>
 
 <h2>Start your UK import</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about UK export documents.')}. You can also browse <a href="/import-from/uk/">cars from the UK</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about UK export documents.')}. You can also browse <a href="/blog/import-cars-from-uk-to-kenya/">cars from the UK</a>.</p>
 `,
     faq: [
       ['What documents are needed to export a car from the UK to Kenya?', 'The V5C details, proof of export, purchase invoice, bill of lading and a KEBS-appointed pre-shipment inspection certificate are the main documents.'],

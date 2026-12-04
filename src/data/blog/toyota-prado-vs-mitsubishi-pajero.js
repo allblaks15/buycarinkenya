@@ -55,7 +55,7 @@ ${h.specs(j)}
 
 <h2>Pajero Sport vs Toyota Fortuner</h2>
 <p>These two are pickup-based seven-seat SUVs, both popular from South Africa. The ${c('mitsubishi-pajero-sport', 'Pajero Sport')} lands from about ${F('mitsubishi-pajero-sport')}. The ${c('toyota-fortuner', 'Fortuner')} starts near ${F('toyota-fortuner')}.</p>
-<p>The Pajero Sport has a smooth eight-speed gearbox and a comfortable ride. Meanwhile, the Fortuner shares the Hilux's tough mechanicals and strong resale. Consequently, many Kenyan buyers choose the Fortuner for long-term value. Read our <a href="/import-from/south-africa/">South Africa import page</a>.</p>
+<p>The Pajero Sport has a smooth eight-speed gearbox and a comfortable ride. Meanwhile, the Fortuner shares the Hilux's tough mechanicals and strong resale. Consequently, many Kenyan buyers choose the Fortuner for long-term value. Read our <a href="/cars/">South Africa import page</a>.</p>
 ${h.specs('toyota-fortuner')}
 
 <h2>Mazda CX-5 vs Subaru Forester</h2>

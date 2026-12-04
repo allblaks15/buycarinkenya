@@ -63,7 +63,7 @@ ${h.specs(n)}
 
 <h3>2. UK and South African Prados</h3>
 <p>The UK offers diesel Prados with dealer history. South Africa offers African-spec units and the fastest shipping. We compare all three markets for your budget.</p>
-<p>See our <a href="/import-from/south-africa/">South Africa import page</a>.</p>
+<p>See our <a href="/cars/">South Africa import page</a>.</p>
 
 <h3>3. All-inclusive landed quote</h3>
 <p>Your quote includes the car, freight, insurance, KRA taxes, port charges, clearing and registration. In other words, one figure in Kenya shillings.</p>

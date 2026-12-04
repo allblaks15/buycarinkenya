@@ -73,7 +73,7 @@ ${table([cx5, har, pr], 'Mazda CX-5, Toyota Harrier and Prado landed prices in K
 
 <h3>7. Finance, insurance and trade-in help</h3>
 <p>Many buyers use bank asset finance or a logbook loan. We provide pro-forma invoices and documents your bank needs. Furthermore, we can connect you with insurers.</p>
-<p>Trading in your current car? Tell us what you drive. Meanwhile, we advise on its value so you can plan. Start with the <a href="/import-request/">import request form</a> or the order form on this page.</p>
+<p>Trading in your current car? Tell us what you drive. Meanwhile, we advise on its value so you can plan. Start with the <a href="/used-cars/">import request form</a> or the order form on this page.</p>
 
 ${cta('Not sure which SUV fits your budget?', 'Tell us how you drive, and we will recommend one.', 'Hi Buy Car in Kenya, which SUV should I import: Harrier, CX-5 or Prado TX?')}
 
@@ -126,7 +126,7 @@ ${cta('Not sure which SUV fits your budget?', 'Tell us how you drive, and we wil
 
 <h2>How to order with Buy Car in Kenya</h2>
 <p>Open the ${c(har, 'Harrier')}, ${c(cx5, 'CX-5')} or ${c(pr, 'Prado')} page, pick a version and tap "Order this spec". Alternatively, use the order form on this page. We reply with real cars and a free quote.</p>
-<p>Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about Harrier, CX-5 or Prado prices.')} anytime during business hours. You can also <a href="/contact/">contact us</a> or read our <a href="/how-to-import-a-car-to-kenya/">import guide</a>. Ready for a bigger SUV? See our <a href="/blog/toyota-land-cruiser-v8-price-in-kenya/">Land Cruiser V8 price guide</a>.</p>
+<p>Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about Harrier, CX-5 or Prado prices.')} anytime during business hours. You can also <a href="/contact/">contact us</a> or read our <a href="/blog/kra-import-duty-calculator-kenya/">import guide</a>. Ready for a bigger SUV? See our <a href="/blog/toyota-land-cruiser-v8-price-in-kenya/">Land Cruiser V8 price guide</a>.</p>
 `,
     faq: [
       ['How much is a Toyota Harrier in Kenya?', `A compliant Toyota Harrier lands in Kenya from about ${F(har)} for the Premium 2.0, up to ${T(har)} for the Hybrid Z E-Four. Prices include shipping, duty, clearing and registration.`],

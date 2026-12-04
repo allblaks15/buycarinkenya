@@ -20,7 +20,7 @@ ${cta('Want a Japan import quote?', 'Tell us the model, year and budget.', 'Hi B
 
 <h2>Why Japanese cars dominate Kenyan roads</h2>
 <p>First, Japan drives on the left, so every car is right-hand drive. Second, Japanese owners drive little and service on time. Third, strict Japanese road-tax and inspection rules push owners to sell cars young. Consequently, the export market is full of clean, low-mileage units.</p>
-<p>Spare parts for Toyota, Nissan, Mazda, Honda, Subaru and Mitsubishi are also easy to find in Kenya. For instance, Kirinyaga Road in Nairobi stocks parts for almost every Japanese model. Browse our <a href="/import-from/japan/">import from Japan page</a> for every model we source.</p>
+<p>Spare parts for Toyota, Nissan, Mazda, Honda, Subaru and Mitsubishi are also easy to find in Kenya. For instance, Kirinyaga Road in Nairobi stocks parts for almost every Japanese model. Browse our <a href="/blog/import-cars-from-japan-to-kenya/">import from Japan page</a> for every model we source.</p>
 
 <h2>Popular Japanese imports and landed prices</h2>
 <p>These are indicative landed prices for ${MIN_YEAR}-or-newer units. They include shipping, KRA duty, clearing and registration.</p>
@@ -74,7 +74,7 @@ ${cta('Saw a car on a Japanese export site?', 'Send us the link for a free lande
 
 <h2>How much does it cost to import a car from Japan?</h2>
 <p>Your landed cost has five parts. First, the FOB price, which is the car's price at the Japanese port. Second, freight and marine insurance to Mombasa. Together, these give the CIF price.</p>
-<p>Third, KRA taxes based on the CRSP value. Fourth, port, shipping line and clearing charges. Finally, NTSA registration and plates. Our <a href="/how-to-import-a-car-to-kenya/">full import guide</a> explains each item.</p>
+<p>Third, KRA taxes based on the CRSP value. Fourth, port, shipping line and clearing charges. Finally, NTSA registration and plates. Our <a href="/blog/kra-import-duty-calculator-kenya/">full import guide</a> explains each item.</p>
 <p>FOB and CIF prices on export websites can look cheap. However, they do not include duty and clearing. Consequently, always compare landed prices, not website prices.</p>
 
 <h2>Paying for a car from Japan safely</h2>
@@ -116,11 +116,11 @@ ${cta('Saw a car on a Japanese export site?', 'Send us the link for a free lande
 <p>Finally, watch the calendar. A car that misses the 8-year rule on arrival cannot be registered. Therefore, buy early in the year, or choose a younger car.</p>
 
 <h2>Japan vs UK vs South Africa</h2>
-<p>Japan wins on price, choice and mileage for Japanese brands. The UK wins for Range Rover, Mercedes, BMW and Audi. Meanwhile, South Africa is fastest for pickups and tough SUVs. Read our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a> or visit the <a href="/import-from/south-africa/">South Africa page</a> to compare.</p>
+<p>Japan wins on price, choice and mileage for Japanese brands. The UK wins for Range Rover, Mercedes, BMW and Audi. Meanwhile, South Africa is fastest for pickups and tough SUVs. Read our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a> or visit the <a href="/cars/">South Africa page</a> to compare.</p>
 
 <h2>Start your Japan import with Buy Car in Kenya</h2>
 <p>Choose a car from our <a href="/cars/">catalogue</a> or <a href="/make/toyota/">Toyota range</a>, or use the order form on this page. We reply with matching cars and a free quote.</p>
-<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about importing from Japan.')}. You can also <a href="/contact/">contact us</a>, read <a href="/about/">about Buy Car in Kenya</a> or send a detailed <a href="/import-request/">import request</a>.</p>
+<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about importing from Japan.')}. You can also <a href="/contact/">contact us</a>, read <a href="/about/">about Buy Car in Kenya</a> or send a detailed <a href="/used-cars/">import request</a>.</p>
 `,
     faq: [
       ['How much does it cost to import a car from Japan to Kenya?', `It depends on the model, year and engine. For example, a Toyota Aqua lands from about ${F('toyota-aqua')}, a Corolla Fielder from about ${F('toyota-corolla-fielder')} and a Toyota Harrier from about ${F('toyota-harrier')}. Prices include shipping, KRA duty, clearing and registration.`],

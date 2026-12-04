@@ -139,7 +139,7 @@ ${h.specs('toyota-land-cruiser-200', 'Land Cruiser 200 versions, power and econo
 <p>Compare models in our <a href="/blog/land-cruiser-v8-import-duty-kenya/">Land Cruiser import duty guide</a>, <a href="/blog/land-cruiser-70-series-price-in-kenya/">Land Cruiser 70 guide</a> and <a href="/blog/land-cruiser-v8-vs-nissan-patrol-vs-range-rover/">luxury 4x4 comparison</a>.</p>
 
 <h2>Talk to Buy Car in Kenya</h2>
-<p>Want a Land Cruiser that is cheaper to own? Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want advice on Land Cruiser running costs.')}. You can also browse <a href="/make/toyota/">Toyota models</a>, read our <a href="/how-to-import-a-car-to-kenya/">import guide</a> or <a href="/contact/">contact us</a>.</p>
+<p>Want a Land Cruiser that is cheaper to own? Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want advice on Land Cruiser running costs.')}. You can also browse <a href="/make/toyota/">Toyota models</a>, read our <a href="/blog/kra-import-duty-calculator-kenya/">import guide</a> or <a href="/contact/">contact us</a>.</p>
 `,
     faq: [
       ['What is the fuel consumption of a Toyota V8 per km in Kenya?', 'The Land Cruiser 200 4.5 V8 diesel returns about 8–10 km/L on the highway and 6–7 km/L in town. The LC300 3.3 diesel returns about 10–11 km/L on the highway.'],

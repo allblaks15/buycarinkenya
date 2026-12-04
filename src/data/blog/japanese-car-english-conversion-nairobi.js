@@ -133,7 +133,7 @@ ${h.specs('honda-vezel', 'Honda Vezel: conversion notes and prices')}
 <p>We serve buyers across Nairobi, including Kilimani, Westlands, South B, South C, Syokimau, Ruaka and Rongai. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos, Meru and Kakamega. At the coast, we serve Mombasa, Nyali and Malindi.</p>
 
 <h2>Talk to us</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about English conversion.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or browse <a href="/import-from/japan/">cars from Japan</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about English conversion.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or browse <a href="/blog/import-cars-from-japan-to-kenya/">cars from Japan</a>.</p>
 `,
     faq: [
       ['Why does my ex-Japan car radio miss Kenyan FM stations?', 'Japanese radios cover the Japanese FM band of about 76–95 MHz. Kenyan stations run up to about 108 MHz. A band expander or new head unit fixes this.'],

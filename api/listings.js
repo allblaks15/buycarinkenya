@@ -8,7 +8,11 @@ import { route, body, json, fail, sql, requireUser, cleanListing, publicListing,
 const PAGE = 24;
 const mine = (l) => ({ ...publicListing(l), phone: l.phone, mpesa_code: l.mpesa_code, reject_reason: l.reject_reason, views: l.views, created_at: l.created_at,
   package: l.package || 'unlimited', package_name: pkgOf(l).name, package_price: pkgOf(l).price, expires_at: l.expires_at });
-const pickPackage = (p) => { if (!PACKAGES[p]) throw new HttpError(400, 'Choose a package: 2 weeks, 1 month or unlimited until sold.'); return p; };
+// The package must match the listing type: sale packages for cars for sale, hire packages for cars for hire
+const pickPackage = (p, kind = 'sale') => {
+  if (!PACKAGES[p] || PACKAGES[p].kind !== kind) throw new HttpError(400, kind === 'hire' ? 'Choose a package: 1 week, 2 weeks or 1 month.' : 'Choose a package: 2 weeks, 1 month or unlimited until sold.');
+  return p;
+};
 
 export const GET = route(async (req) => {
   const q = new URL(req.url).searchParams;
@@ -19,6 +23,9 @@ export const GET = route(async (req) => {
   }
   const where = [LIVE]; const args = [];
   const add = (clause, v) => { args.push(v); where.push(clause.replace('?', '$' + args.length)); };
+  add('kind = ?', q.get('kind') === 'hire' ? 'hire' : 'sale');
+  if (q.get('driver')) add('driver = ANY(?)', q.get('driver') === 'Self-drive' ? ['Self-drive', 'Self-drive or with driver'] : q.get('driver') === 'With driver' ? ['With driver', 'Self-drive or with driver'] : [q.get('driver')]);
+  if (q.get('day')) add('available_days @> ?::jsonb', JSON.stringify([q.get('day')]));
   if (q.get('make')) add('make ILIKE ?', q.get('make'));
   if (q.get('model')) add('model ILIKE ?', q.get('model'));
   if (q.get('body')) add('body = ?', q.get('body'));
@@ -69,16 +76,16 @@ export const POST = route(async (req) => {
   if (b.action === 'create') {
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM listings WHERE user_email = ${u.email} AND status IN ('awaiting_payment', 'rejected')`;
     if (n >= 5) return fail(429, 'You have 5 unpaid listings. Pay for or delete one before adding another.');
-    const pkg = pickPackage(b.package);
     const l = cleanListing(b);
+    const pkg = pickPackage(b.package, l.kind);
     // Sellers normally pay by Paybill before saving; the code goes straight to review
     const code = b.mpesa_code ? await checkCode(b.mpesa_code) : null;
-    const [row] = await sql`INSERT INTO listings (user_email, make, model, year, price, mileage, fuel, transmission, body, engine_cc, colour, condition, location, county, estate, description, seller_name, seller_type, phone, photos, accident, extras, package,
+    const [row] = await sql`INSERT INTO listings (user_email, kind, available_days, driver, min_days, make, model, year, price, mileage, fuel, transmission, body, engine_cc, colour, condition, location, county, estate, description, seller_name, seller_type, phone, photos, accident, extras, package,
         mpesa_code, status, paid_at)
-      VALUES (${u.email}, ${l.make}, ${l.model}, ${l.year}, ${l.price}, ${l.mileage}, ${l.fuel}, ${l.transmission}, ${l.body}, ${l.engine_cc}, ${l.colour}, ${l.condition}, ${l.location}, ${l.county}, ${l.estate}, ${l.description}, ${l.seller_name}, ${l.seller_type}, ${l.phone}, ${JSON.stringify(l.photos)}, ${l.accident}, ${JSON.stringify(l.extras)}, ${pkg},
+      VALUES (${u.email}, ${l.kind}, ${JSON.stringify(l.available_days)}, ${l.driver}, ${l.min_days}, ${l.make}, ${l.model}, ${l.year}, ${l.price}, ${l.mileage}, ${l.fuel}, ${l.transmission}, ${l.body}, ${l.engine_cc}, ${l.colour}, ${l.condition}, ${l.location}, ${l.county}, ${l.estate}, ${l.description}, ${l.seller_name}, ${l.seller_type}, ${l.phone}, ${JSON.stringify(l.photos)}, ${l.accident}, ${JSON.stringify(l.extras)}, ${pkg},
         ${code}, ${code ? 'pending_review' : 'awaiting_payment'}, ${code ? new Date() : null})
       RETURNING id`;
-    const slug = `${slugify(`${l.year} ${l.make} ${l.model} ${l.location}`)}-${row.id}`;
+    const slug = `${slugify(`${l.year} ${l.make} ${l.model}${l.kind === 'hire' ? ' for hire' : ''} ${l.location}`)}-${row.id}`;
     const [saved] = await sql`UPDATE listings SET slug = ${slug} WHERE id = ${row.id} RETURNING *`;
     if (code) await paidNotice(saved, code);
     return json({ listing: mine(saved) });
@@ -87,15 +94,15 @@ export const POST = route(async (req) => {
   const l = await own(b.id, u.email);
 
   if (b.action === 'update') {
-    const n = cleanListing(b);
+    const n = cleanListing({ ...b, kind: l.kind });
     // Once paid, the car itself can't be swapped for another one
     if (l.status !== 'awaiting_payment' && l.status !== 'rejected') Object.assign(n, { make: l.make, model: l.model, year: l.year });
-    const pkg = unpaid(l) && b.package ? pickPackage(b.package) : l.package;
+    const pkg = unpaid(l) && b.package ? pickPackage(b.package, l.kind) : l.package;
     const removed = l.photos.filter((p) => !n.photos.some((q) => q.url === p.url));
     const [saved] = await sql`UPDATE listings SET make = ${n.make}, model = ${n.model}, year = ${n.year}, price = ${n.price}, mileage = ${n.mileage}, fuel = ${n.fuel},
       transmission = ${n.transmission}, body = ${n.body}, engine_cc = ${n.engine_cc}, colour = ${n.colour}, condition = ${n.condition}, location = ${n.location},
       county = ${n.county}, estate = ${n.estate}, description = ${n.description}, seller_name = ${n.seller_name}, seller_type = ${n.seller_type}, phone = ${n.phone}, photos = ${JSON.stringify(n.photos)}, accident = ${n.accident},
-      extras = ${JSON.stringify(n.extras)}, package = ${pkg}, updated_at = now()
+      extras = ${JSON.stringify(n.extras)}, package = ${pkg}, available_days = ${JSON.stringify(n.available_days)}, driver = ${n.driver}, min_days = ${n.min_days}, updated_at = now()
       WHERE id = ${l.id} RETURNING *`;
     if (removed.length) await del(removed.flatMap((p) => [p.url, p.thumb])).catch((e) => console.error('blob del', e.message));
     return json({ listing: mine(saved) });
@@ -104,7 +111,7 @@ export const POST = route(async (req) => {
   if (b.action === 'pay') {
     // First payment, a retry after rejection, or a renewal once the package has run out
     if (!unpaid(l)) return fail(400, 'This listing does not need a payment.');
-    const pkg = b.package ? pickPackage(b.package) : (l.package || 'unlimited');
+    const pkg = b.package ? pickPackage(b.package, l.kind) : (l.package || (l.kind === 'hire' ? 'h1m' : 'unlimited'));
     const code = await checkCode(b.mpesa_code, l.id);
     if (statusOf(l) === 'expired' && code === l.mpesa_code) return fail(400, 'Enter the M-Pesa code for your new payment.');
     const [saved] = await sql`UPDATE listings SET mpesa_code = ${code}, package = ${pkg}, status = 'pending_review', paid_at = now(), reject_reason = NULL, updated_at = now() WHERE id = ${l.id} RETURNING *`;

@@ -130,7 +130,7 @@ ${h.specs('nissan-x-trail')}
 <p>We serve buyers across Nairobi, including Kilimani, Westlands, South B, South C, Syokimau, Ruaka and Rongai. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos, Meru and Kakamega. At the coast, we serve Mombasa, Nyali and Malindi.</p>
 
 <h2>Start bidding</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want to buy at a Japanese auction.')}. You can also browse <a href="/import-from/japan/">cars from Japan</a> or <a href="/cars/">all cars</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want to buy at a Japanese auction.')}. You can also browse <a href="/blog/import-cars-from-japan-to-kenya/">cars from Japan</a> or <a href="/cars/">all cars</a>.</p>
 `,
     faq: [
       ['Can I bid at Japanese car auctions from Kenya?', 'Not directly. Only registered members can bid. Kenyan buyers bid through an exporter or import agent who places bids within your limit.'],

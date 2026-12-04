@@ -60,7 +60,7 @@ ${h.specs(l)}
 
 <h3>2. UK and South Africa sourcing</h3>
 <p>The UK offers right-hand-drive LC300s with dealer history. South Africa offers African-spec units and the fastest shipping to Mombasa. We compare all three markets for your budget.</p>
-<p>See our <a href="/import-from/south-africa/">South Africa import page</a> and <a href="/import-from/uk/">UK import page</a>.</p>
+<p>See our <a href="/cars/">South Africa import page</a> and <a href="/blog/import-cars-from-uk-to-kenya/">UK import page</a>.</p>
 
 <h3>3. All-inclusive landed price</h3>
 <p>Our quote covers the car, freight, insurance, KRA taxes, port charges, clearing and registration. In other words, one figure with no surprises.</p>

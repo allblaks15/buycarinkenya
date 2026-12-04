@@ -105,7 +105,7 @@ ${h.specs('mercedes-benz-e-class')}
 <p>We serve buyers across Nairobi, including Westlands, Kilimani, Lavington, Karen, Runda, Kileleshwa and Upper Hill. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos and Meru. At the coast, we serve Mombasa, Nyali and Diani.</p>
 
 <h2>Order your German car</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about German cars from the UK.')}. You can also read our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a> or browse <a href="/import-from/uk/">cars from the UK</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about German cars from the UK.')}. You can also read our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a> or browse <a href="/blog/import-cars-from-uk-to-kenya/">cars from the UK</a>.</p>
 `,
     faq: [
       ['Is it better to import a BMW or Mercedes from the UK or Japan?', 'The UK offers far more choice, higher UK-spec trims and verifiable dealer history. Japan offers lower mileage but a smaller selection.'],

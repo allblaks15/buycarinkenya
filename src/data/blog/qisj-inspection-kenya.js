@@ -154,7 +154,7 @@ ${h.specs('nissan-note')}
 <p>We serve buyers across Nairobi, including Kilimani, Westlands, South B, South C, Syokimau, Ruaka and Rongai. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos, Meru and Kakamega. At the coast, we serve Mombasa, Nyali and Malindi.</p>
 
 <h2>Start your Japan import</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about QISJ inspection.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or the <a href="/how-to-import-a-car-to-kenya/">full import guide</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about QISJ inspection.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or the <a href="/blog/kra-import-duty-calculator-kenya/">full import guide</a>.</p>
 `,
     faq: [
       ['What is QISJ inspection?', 'QISJ is the KEBS-appointed pre-shipment inspection agent for used vehicles from Japan at the time of writing. It checks age, roadworthiness, right-hand drive and radiation before export to Kenya.'],

@@ -23,5 +23,5 @@ export const site = {
   googleVerification: '',
   // Bing Webmaster Tools (optional)
   bingVerification: '',
-  tagline: 'Buy, sell or import a car in Kenya',
+  tagline: 'Buy, sell or hire a car in Kenya',
 };

@@ -20,7 +20,7 @@ ${cta('Want a UK import quote?', 'Send us the car you want, or a link to a UK li
 
 <h2>Why import a car from the UK to Kenya?</h2>
 <p>First, the UK drives on the left. As a result, every car is right-hand drive, which Kenya requires. Second, UK cars have <b>MOT history</b> that anyone can check online. That record shows mileage at every annual test, so tampering is easy to spot.</p>
-<p>Third, the UK has the best supply of European premium cars. In fact, it is the home market for Land Rover and Jaguar. Similarly, UK-spec Mercedes, BMW and Audi models often come with higher trim levels than Japanese versions. See our <a href="/import-from/uk/">import from UK page</a> for every model we source.</p>
+<p>Third, the UK has the best supply of European premium cars. In fact, it is the home market for Land Rover and Jaguar. Similarly, UK-spec Mercedes, BMW and Audi models often come with higher trim levels than Japanese versions. See our <a href="/blog/import-cars-from-uk-to-kenya/">import from UK page</a> for every model we source.</p>
 
 <h2>Popular UK imports and landed prices in Kenya</h2>
 <p>These are indicative landed prices for ${MIN_YEAR}-or-newer cars, including shipping, duty, clearing and registration. Each row links to a full specs page.</p>
@@ -43,7 +43,7 @@ ${table(['land-rover-range-rover-sport', 'land-rover-defender', 'bmw-x5', 'audi-
 <h3>Port and clearing charges</h3>
 <p>These include KPA port charges, shipping line fees, the clearing agent's fee and any storage. Storage builds up fast if clearing is slow. Consequently, a prepared clearing agent saves you money.</p>
 <h3>Registration</h3>
-<p>Finally, NTSA registration, number plates and the logbook. Our <a href="/how-to-import-a-car-to-kenya/">car import guide</a> explains each tax in more detail.</p>
+<p>Finally, NTSA registration, number plates and the logbook. Our <a href="/blog/kra-import-duty-calculator-kenya/">car import guide</a> explains each tax in more detail.</p>
 
 <h2>Our services: UK car imports across Kenya</h2>
 <p>Buy Car in Kenya runs the full UK import for you. Here is what we do for buyers in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and beyond.</p>
@@ -90,7 +90,7 @@ ${cta('Found a car on a UK website?', 'Send us the link for a free landed-cost c
 
 <h2>UK vs Japan: which is better for your import?</h2>
 <p>Choose the UK for European brands, higher specs and service history. In contrast, choose Japan for Toyota, Nissan, Mazda, Honda, Subaru and hybrids. Japanese cars are usually cheaper and ship slightly faster.</p>
-<p>For a full comparison, read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a>. You can also browse cars from <a href="/import-from/japan/">Japan</a> and <a href="/import-from/south-africa/">South Africa</a>.</p>
+<p>For a full comparison, read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a>. You can also browse cars from <a href="/blog/import-cars-from-japan-to-kenya/">Japan</a> and <a href="/cars/">South Africa</a>.</p>
 
 <h2>Common UK import mistakes to avoid</h2>
 <p>First, do not buy before checking the first registration date. A car that misses the 8-year rule cannot be cleared. Second, never send money to an unknown "exporter" without verification. Scam websites copy real dealer listings.</p>
@@ -126,7 +126,7 @@ ${cta('Found a car on a UK website?', 'Send us the link for a free landed-cost c
 
 <h2>Start your UK car import with Buy Car in Kenya</h2>
 <p>Pick a car from our <a href="/cars/">catalogue</a> or <a href="/body-type/suv/">SUV range</a>, or use the order form on this page. We reply with options and a free, all-inclusive quote. For luxury SUVs, see our <a href="/blog/g-wagon-price-in-kenya/">G-Wagon price guide</a> too.</p>
-<p>Prefer to talk? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about importing from the UK.')}. You can also <a href="/contact/">contact our team</a>, read <a href="/about/">about Buy Car in Kenya</a> or send a detailed <a href="/import-request/">import request</a>.</p>
+<p>Prefer to talk? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about importing from the UK.')}. You can also <a href="/contact/">contact our team</a>, read <a href="/about/">about Buy Car in Kenya</a> or send a detailed <a href="/used-cars/">import request</a>.</p>
 `,
     faq: [
       ['How much does it cost to import a car from the UK to Kenya?', `The total includes the UK price, shipping and insurance, KRA taxes, port and clearing fees and registration. For example, a Range Rover Sport HSE lands at about ${P('land-rover-range-rover-sport', 'hse-3-0-sdv6')} and a BMW X5 from about ${F('bmw-x5')}. We give one all-inclusive quote in KES.`],

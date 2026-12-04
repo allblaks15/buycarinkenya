@@ -6,7 +6,8 @@
   const kes = (n) => 'KES ' + Number(n).toLocaleString('en-KE');
   const num = (v) => String(v || '').replace(/[^\d]/g, '');
   const STATUS = { awaiting_payment: 'Awaiting payment', pending_review: 'Confirming payment', active: 'Live', expired: 'Expired', sold: 'Sold', rejected: 'Needs attention' };
-  const PKG = { '2w': { name: '2 weeks', price: 450 }, '1m': { name: '1 month', price: 950 }, unlimited: { name: 'Unlimited until sold', price: 1350 } };
+  const PKG = { '2w': { kind: 'sale', name: '2 weeks', price: 450 }, '1m': { kind: 'sale', name: '1 month', price: 950 }, unlimited: { kind: 'sale', name: 'Unlimited until sold', price: 1350 },
+    h1w: { kind: 'hire', name: '1 week', price: 450 }, h2w: { kind: 'hire', name: '2 weeks', price: 750 }, h1m: { kind: 'hire', name: '1 month', price: 950 } };
   const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   // Model dropdowns follow the chosen make (#model-data is generated at build time)
   const MODELS = (() => { try { return JSON.parse($('#model-data').textContent); } catch { return {}; } })();
@@ -30,13 +31,24 @@
   const busy = (btn, on, label) => { if (!btn) return; if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Please wait…'; } else if (btn.dataset.label) btn.textContent = btn.dataset.label; btn.disabled = on; };
 
   // ---------- listing card (browse + home) ----------
-  const card = (l) => `<article class="car-card">
+  const card = (l) => l.kind === 'hire' ? hireCard(l) : `<article class="car-card">
   <div class="ph"><img src="${esc(l.photos[0]?.thumb || '/assets/img/placeholder-car.svg')}" alt="${esc(`${l.title} for sale in ${l.location}`)}" width="600" height="400" loading="lazy" decoding="async"></div>
   <div class="body">
     <span class="make">${esc(l.make)}${l.body ? ' · ' + esc(l.body) : ''}</span>
     <h3><a href="${esc(l.url)}">${esc(l.title)}</a></h3>
     <div class="specs-mini">${[l.mileage != null && `${Number(l.mileage).toLocaleString('en-KE')} km`, l.fuel, l.transmission, l.condition].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}${l.accident === 'Accident free' ? '<span class="ok-chip">✓ Accident free</span>' : ''}${l.seller_type === 'Dealer' ? '<span>Dealer</span>' : ''}</div>
     <div class="foot"><div class="price-from"><small>Price</small><b class="num">${kes(l.price)}</b></div><div class="flags">📍 ${esc([l.estate, l.location, l.county].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", "))}</div></div>
+  </div>
+</article>`;
+
+  const hireCard = (l) => `<article class="car-card">
+  <span class="badge">For hire</span>
+  <div class="ph"><img src="${esc(l.photos[0]?.thumb || '/assets/img/placeholder-car.svg')}" alt="${esc(`${l.title} for hire in ${l.location}`)}" width="600" height="400" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <span class="make">${esc(l.make)}${l.body ? ' · ' + esc(l.body) : ''}</span>
+    <h3><a href="${esc(l.url)}">${esc(l.title)}</a></h3>
+    <div class="specs-mini">${[l.driver, (l.available_days || []).length === 7 ? 'Every day' : `${(l.available_days || []).length} days a week`, l.transmission, l.min_days && `Min ${l.min_days} day${l.min_days > 1 ? 's' : ''}`].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+    <div class="foot"><div class="price-from"><small>Per day</small><b class="num">${kes(l.price)}</b></div><div class="flags">📍 ${esc([l.estate, l.location, l.county].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '))}</div></div>
   </div>
 </article>`;
 
@@ -84,6 +96,7 @@
       const q = query(); history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
       const [min, max] = (q.get('price') || '').split('-');
       if (q.has('price')) { q.delete('price'); q.delete('min'); q.delete('max'); if (min) q.set('min', min); if (max && max !== '0') q.set('max', max); }
+      if ($('[data-page="browse"]').dataset.kind) q.set('kind', $('[data-page="browse"]').dataset.kind);
       q.set('page', page);
       try {
         const r = await api(`/api/listings?${q}`);
@@ -156,16 +169,16 @@
     function item(l) {
       const el = document.createElement('article'); el.className = 'my-item'; el.dataset.id = l.id;
       const acts = [];
-      if (l.status === 'active') acts.push(`<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank">View listing</a>`, `<button class="btn btn-wa" type="button" data-act="share">Share on WhatsApp</button>`, `<button class="btn btn-dark" type="button" data-act="sold">Mark as sold</button>`);
+      if (l.status === 'active') acts.push(`<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank">View listing</a>`, `<button class="btn btn-wa" type="button" data-act="share">Share on WhatsApp</button>`, ...(l.kind === 'hire' ? [] : [`<button class="btn btn-dark" type="button" data-act="sold">Mark as sold</button>`]));
       if (l.status === 'sold') acts.push(`<button class="btn btn-ghost" type="button" data-act="relist">Not sold? Relist</button>`);
       if (l.status !== 'sold') acts.push(`<a class="btn btn-ghost" href="#edit-${l.id}">Edit</a>`);
       if (['awaiting_payment', 'rejected', 'sold', 'expired'].includes(l.status)) acts.push(`<button class="btn btn-ghost" type="button" data-act="delete">Delete</button>`);
       el.innerHTML = `<img src="${esc(l.photos[0]?.thumb || '/assets/img/placeholder-car.svg')}" alt="" width="150" height="100">
         <div><span class="status status-${l.status}">${STATUS[l.status]}</span><h3>${esc(l.title)}</h3>
-        <div class="meta"><span class="num">${kes(l.price)}</span><span>📍 ${esc([l.estate, l.location, l.county].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", "))}</span><span>${esc(l.package_name)} · KSh ${l.package_price.toLocaleString('en')}</span>${l.status === 'active' ? `<span>${l.expires_at ? `Live until ${day(l.expires_at)}` : 'Live until sold'}</span>` : ''}${['active', 'sold', 'expired'].includes(l.status) ? `<span>${l.views} views</span>` : ''}</div></div>
+        <div class="meta">${l.kind === 'hire' ? '<span class="status status-active" style="text-transform:none">For hire</span>' : ''}<span class="num">${kes(l.price)}${l.kind === 'hire' ? ' / day' : ''}</span><span>📍 ${esc([l.estate, l.location, l.county].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", "))}</span><span>${esc(l.package_name)} · KSh ${l.package_price.toLocaleString('en')}</span>${l.status === 'active' ? `<span>${l.expires_at ? `Live until ${day(l.expires_at)}` : 'Live until sold'}</span>` : ''}${['active', 'sold', 'expired'].includes(l.status) ? `<span>${l.views} views</span>` : ''}</div></div>
         <div class="full">
           ${l.status === 'pending_review' ? `<p class="note small" style="margin:0">We're confirming your M-Pesa payment (code <b>${esc(l.mpesa_code)}</b>). This usually takes a few hours during business hours, and we'll email you when your car is live.</p>` : ''}
-          ${l.status === 'expired' ? `<p class="note small" style="margin:0"><b>Your package ended on ${day(l.expires_at)}.</b> Buyers can no longer see this car. Choose a package and pay again to renew it.</p>` : ''}
+          ${l.status === 'expired' ? `<p class="note small" style="margin:0"><b>Your package ended on ${day(l.expires_at)}.</b> ${l.kind === 'hire' ? 'People looking to hire' : 'Buyers'} can no longer see this car. Choose a package and pay again to renew it.</p>` : ''}
           ${l.status === 'rejected' && l.reject_reason ? `<p class="note small" style="margin:0"><b>Not live yet:</b> ${esc(l.reject_reason)}</p>` : ''}
           <div data-pay-slot></div>
           <div class="acts">${acts.join('')}</div><p class="error-msg" data-error hidden></p>
@@ -174,6 +187,7 @@
         const pay = payTpl.content.cloneNode(true); $('[data-pay-slot]', el).append(pay);
         const box = $('.pay-box', el); const f = $('[data-form="pay"]', el); const pick = $('[data-renew-pkg] select', el);
         // Renewals (and unpaid listings) can switch package here
+        pick.innerHTML = Object.entries(PKG).filter(([, p]) => p.kind === (l.kind || 'sale')).map(([id, p]) => `<option value="${id}">${p.name}: KSh ${p.price.toLocaleString('en')}</option>`).join('');
         $('[data-renew-pkg]', el).hidden = false; pick.value = l.package;
         const amount = () => { const p = PKG[pick.value]; $('[data-pay-title]', box).textContent = `${l.status === 'expired' ? 'Renew' : 'Pay'}: ${p.name} package, KSh ${p.price.toLocaleString('en')}`; $('[data-pay-amount]', box).textContent = `KSh ${p.price.toLocaleString('en')}`; $('[data-pay-online]', box).textContent = `Pay KSh ${p.price.toLocaleString('en')} online with Paystack`; };
         pick.addEventListener('change', amount); amount();
@@ -235,11 +249,28 @@
     });
     $$('[data-money]', lf).forEach((i) => i.addEventListener('input', () => { const n = num(i.value); i.value = n ? Number(n).toLocaleString('en-KE') : ''; }));
 
-    function fillForm(l) {
+    let pkgLocked = false;
+    const kindOf = () => (lf.querySelector('input[name=kind]:checked') || {}).value || 'sale';
+    function setKind(kind) {
+      $$('input[name=kind]', lf).forEach((r) => { r.checked = r.value === kind; });
+      for (const [sel, show] of [['[data-sale-only]', kind === 'sale'], ['[data-hire-only]', kind === 'hire']]) {
+        $$(sel, lf).forEach((el) => { el.hidden = !show || (pkgLocked && el.matches('[data-pkg-field]')); $$('input, select, textarea', el).forEach((i) => { i.disabled = !show; }); if (el.matches('input, select')) el.disabled = !show; });
+      }
+      if (!editing) $('[data-form-title]', acct).textContent = kind === 'hire' ? 'List your car for hire' : 'Sell your car';
+      if (!lf.querySelector(`input[name=package][value]:checked:not(:disabled)`)) $$('input[name=package]:not(:disabled)', lf).forEach((r) => { r.checked = r.value === (kind === 'hire' ? 'h1m' : '1m'); });
+      if (!lf.querySelector('input[name=seller_type]:checked:not(:disabled)')) { const r = lf.querySelector('input[name=seller_type]:not(:disabled)'); if (r) r.checked = true; }
+    }
+    const priceInput = () => lf.querySelector('input[name=price]:not(:disabled)');
+    $$('input[name=kind]', lf).forEach((r) => r.addEventListener('change', () => setKind(r.value)));
+    function fillForm(l, kind = 'sale') {
       lf.reset(); editing = l; draft = null; photos = l ? l.photos.map((p) => ({ ...p })) : [];
       lf.hidden = false; otpBox.hidden = true; payStep.hidden = true;
       $('[data-form-title]', acct).textContent = l ? `Edit ${l.title}` : 'Sell your car';
-      if (l) for (const k of ['make', 'model', 'year', 'price', 'mileage', 'fuel', 'transmission', 'body', 'engine_cc', 'colour', 'condition', 'county', 'location', 'estate', 'description', 'seller_name']) {
+      pkgLocked = !!l && !['awaiting_payment', 'rejected'].includes(l.status);
+      setKind(l ? (l.kind || 'sale') : kind);
+      $$('input[name=kind]', lf).forEach((r) => { r.disabled = !!l; });
+      if (l) priceInput().value = Number(l.price).toLocaleString('en-KE');
+      if (l) for (const k of ['make', 'model', 'year', 'mileage', 'fuel', 'transmission', 'body', 'engine_cc', 'colour', 'condition', 'county', 'location', 'estate', 'description', 'seller_name']) {
         if (lf.elements[k] && l[k] != null) lf.elements[k].value = ['price', 'mileage'].includes(k) ? Number(l[k]).toLocaleString('en-KE') : l[k];
       }
       // A make or colour not in our lists goes into "Other"
@@ -248,10 +279,15 @@
       if (l && l.colour && lf.colour.value !== l.colour) lf.colour.value = 'Other';
       $$('input[name=extras]', lf).forEach((c) => { c.checked = !!l && (l.extras || []).includes(c.value); });
       $$('input[name=accident]', lf).forEach((r) => { r.checked = !!l && l.accident === r.value; });
-      $$('input[name=seller_type]', lf).forEach((r) => { r.checked = r.value === ((l && l.seller_type) || store('bcik_seller_type') || 'Private seller'); });
-      $$('input[name=package]', lf).forEach((r) => { r.checked = r.value === (l ? l.package : '1m'); });
+      const k = kindOf();
+      $$('input[name=seller_type]:not(:disabled)', lf).forEach((r, i) => { r.checked = l ? r.value === l.seller_type : (r.value === store('bcik_seller_type') || (!store('bcik_seller_type') && i === 0)); });
+      if (!lf.querySelector('input[name=seller_type]:checked:not(:disabled)')) { const r = lf.querySelector('input[name=seller_type]:not(:disabled)'); if (r) r.checked = true; }
+      $$('input[name=package]', lf).forEach((r) => { r.checked = r.value === (l ? l.package : (k === 'hire' ? 'h1m' : '1m')); });
+      $$('input[name=available_days]', lf).forEach((c) => { c.checked = l ? (l.available_days || []).includes(c.value) : true; });
+      $$('input[name=driver]', lf).forEach((r) => { r.checked = r.value === ((l && l.driver) || 'Self-drive or with driver'); });
+      if (lf.min_days) lf.min_days.value = l && l.min_days ? l.min_days : '';
       // Package is picked when posting; after payment it is changed through renewal instead
-      $('[data-pkg-field]', lf).hidden = !!l && !['awaiting_payment', 'rejected'].includes(l.status);
+      $$('[data-pkg-field]', lf).forEach((el) => { if (pkgLocked) el.hidden = true; });
       showOther(); fillTowns(l ? l.location : '');
       lf.phone.value = l ? '0' + String(l.phone).slice(3) : store('bcik_phone');
       if (!l) { lf.seller_name.value = store('bcik_name'); lf.email.value = store('bcik_email'); }
@@ -280,6 +316,8 @@
       const fd = new FormData(lf);
       const data = Object.fromEntries(fd);
       data.extras = fd.getAll('extras');
+      data.available_days = fd.getAll('available_days');
+      data.kind = editing ? (editing.kind || 'sale') : kindOf();
       if (data.make === 'Other') data.make = String(data.make_other || '').trim();
       if (data.model === 'Other') data.model = String(data.model_other || '').trim();
       if (data.location === 'Other') data.location = String(data.location_other || '').trim();
@@ -294,11 +332,12 @@
       if (!String(d.make || '').trim()) return lf.make.value === 'Other' ? 'Type the make of your car.' : 'Choose the make, e.g. Toyota.';
       if (!String(d.model || '').trim()) return lf.model.value === 'Other' ? 'Type the model of your car.' : 'Choose the model.';
       if (!d.year) return 'Choose the year.';
-      if (!(+d.price >= 50000)) return 'Enter a price of at least KES 50,000.';
+      if (d.kind === 'hire') { if (!(+d.price >= 500)) return 'Enter your price per day, at least KES 500.'; if (!d.available_days.length) return 'Tick the days the car is available for hire.'; if (!d.driver) return 'Choose self-drive, with driver or both.'; }
+      else if (!(+d.price >= 50000)) return 'Enter a price of at least KES 50,000.';
       if (!d.county) return 'Choose the county where the car is.';
       if (!String(d.location || '').trim()) return lf.location.value === 'Other' ? 'Type the town where the car is.' : 'Choose the town or constituency.';
-      if (!d.accident) return 'Say whether the car has been in an accident.';
-      if (!$('[data-pkg-field]', lf).hidden && !d.package) return 'Choose a package.';
+      if (d.kind !== 'hire' && !d.accident) return 'Say whether the car has been in an accident.';
+      if (!pkgLocked && !d.package) return 'Choose a package.';
       if (!/^(?:254|0)?[17]\d{8}$/.test(num(d.phone))) return 'Enter a valid Kenyan phone number, e.g. 0712 345 678.';
       if (!user && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(d.email || '').trim())) return 'Enter your email address. We send a code to confirm it.';
       return '';
@@ -378,12 +417,12 @@
       setAnon();
       const h = location.hash;
       if (!user) {
-        if (h === '#new') { if (!draft) fillForm(null); show('form'); return; }
+        if (h === '#new' || h === '#new-hire') { if (!draft) fillForm(null, h === '#new-hire' ? 'hire' : 'sale'); show('form'); return; }
         show('login'); emailForm.hidden = false; codeForm.hidden = true; return;
       }
       $('[data-user-email]', acct).textContent = user.email;
       $('[data-admin-link]', acct).hidden = !user.role;
-      if (h === '#new') { fillForm(null); show('form'); return; }
+      if (h === '#new' || h === '#new-hire') { fillForm(null, h === '#new-hire' ? 'hire' : 'sale'); show('form'); return; }
       if (h.startsWith('#edit-')) {
         if (!mine.length) await loadMine().catch(() => {});
         const l = mine.find((x) => String(x.id) === h.slice(6));
@@ -420,7 +459,7 @@
       if (l.status === 'active') acts.push(`<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank">View</a>`, `<button class="btn btn-ghost" type="button" data-act="unpublish">Unpublish</button>`);
       if (me.role === 'admin') acts.push(`<button class="btn btn-ghost" type="button" data-act="delete">Delete</button>`);
       el.innerHTML = `<img src="${esc(l.photos[0]?.thumb || '/assets/img/placeholder-car.svg')}" alt="" width="150" height="100">
-        <div><span class="status status-${l.status}">${STATUS[l.status]}</span><h3>${esc(l.title)}</h3><div class="meta"><span class="num">${kes(l.price)}</span><span>📍 ${esc([l.estate, l.location, l.county].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", "))}</span><span>${l.photos.length} photos</span></div></div>
+        <div><span class="status status-${l.status}">${STATUS[l.status]}</span><h3>${esc(l.title)}</h3><div class="meta">${l.kind === 'hire' ? '<span class="status status-active" style="text-transform:none">For hire</span>' : ''}<span class="num">${kes(l.price)}${l.kind === 'hire' ? ' / day' : ''}</span><span>📍 ${esc([l.estate, l.location, l.county].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", "))}</span><span>${l.photos.length} photos</span></div></div>
         <div class="full"><dl>
           <dt>Package</dt><dd><b>${esc(l.package_name)}: KSh ${Number(l.package_price).toLocaleString('en')}</b>${l.expires_at ? ` · ends ${fmt(l.expires_at)}` : ''}</dd><dt>M-Pesa code</dt><dd><b>${esc(l.mpesa_code || '–')}</b></dd><dt>Paid at</dt><dd>${fmt(l.paid_at)}</dd>
           <dt>Seller</dt><dd>${esc(l.seller_type || 'Private seller')}: ${esc(l.seller_name || '')} <a href="tel:+${esc(l.phone)}">+${esc(l.phone)}</a></dd><dt>Email</dt><dd><a href="mailto:${esc(l.user_email)}">${esc(l.user_email)}</a></dd>

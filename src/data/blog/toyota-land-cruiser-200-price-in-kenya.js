@@ -60,7 +60,7 @@ ${h.specs(l)}
 
 <h3>2. UK and South African V8s</h3>
 <p>The UK and South Africa supply diesel LC200s with dealer history. South Africa offers the fastest shipping to Mombasa. We compare all three markets to find the best car for your money.</p>
-<p>See our <a href="/import-from/south-africa/">South Africa import page</a>.</p>
+<p>See our <a href="/cars/">South Africa import page</a>.</p>
 
 <h3>3. All-inclusive landed quote</h3>
 <p>Our quote includes the car, freight, insurance, KRA taxes, port charges, clearing and registration. In other words, one complete figure in Kenya shillings.</p>

@@ -125,7 +125,7 @@ ${h.specs('mazda-cx-5', 'Example: Mazda CX-5 petrol vs diesel landed prices')}
 <p>We serve buyers across Nairobi, including Westlands, Kilimani, Karen, South C, Syokimau and Ruaka. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos and Meru. At the coast, we serve Mombasa, Nyali and Malindi.</p>
 
 <h2>Get your duty quote</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about KRA duty.')}. You can also read our <a href="/how-to-import-a-car-to-kenya/">full import guide</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about KRA duty.')}. You can also read our <a href="/blog/kra-import-duty-calculator-kenya/">full import guide</a>.</p>
 `,
     faq: [
       ['How does KRA calculate duty on imported cars?', 'KRA starts with the CRSP value, applies age depreciation to get the customs value, then adds import duty, excise duty, 16% VAT, IDF and RDL in sequence.'],

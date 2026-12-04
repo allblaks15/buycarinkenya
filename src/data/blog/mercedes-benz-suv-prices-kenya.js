@@ -62,7 +62,7 @@ ${h.specs('mercedes-benz-gle')}
 
 <h3>2. Japan sourcing for low mileage</h3>
 <p>Japanese Mercedes SUVs often have very low mileage. Auction sheets document their condition. In addition, we translate each sheet for you.</p>
-<p>See our <a href="/import-from/japan/">Japan import page</a>.</p>
+<p>See our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import page</a>.</p>
 
 <h3>3. All-inclusive landed price</h3>
 <p>Your quote includes the car, freight, insurance, KRA taxes, port charges, clearing and registration. In other words, one figure in Kenya shillings.</p>

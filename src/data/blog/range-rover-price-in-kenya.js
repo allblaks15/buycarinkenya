@@ -15,7 +15,7 @@ export default (h) => {
     cars: ['land-rover-range-rover-sport', 'land-rover-range-rover-vogue', 'land-rover-range-rover-velar', 'land-rover-range-rover-evoque', 'land-rover-defender', 'land-rover-discovery'],
     html: `
 <p>The <b>Range Rover price in Kenya</b> starts at about <b>${F('land-rover-range-rover-evoque')}</b> for a compliant Evoque and climbs past <b>${T('land-rover-range-rover-vogue')}</b> for a new-shape Autobiography. That is a wide gap. However, most buyers in Nairobi, Mombasa and Nakuru land somewhere in the middle. Therefore, this guide breaks the cost down model by model, year by year and route by route.</p>
-<p>Buy Car in Kenya imports Range Rovers to order from the <a href="/import-from/uk/">United Kingdom</a> and <a href="/import-from/japan/">Japan</a>. We quote one landed figure in Kenya shillings. That figure covers the car, shipping to Mombasa, KRA taxes, clearing and NTSA registration. As a result, you know the real cost before you commit a single shilling.</p>
+<p>Buy Car in Kenya imports Range Rovers to order from the <a href="/blog/import-cars-from-uk-to-kenya/">United Kingdom</a> and <a href="/blog/import-cars-from-japan-to-kenya/">Japan</a>. We quote one landed figure in Kenya shillings. That figure covers the car, shipping to Mombasa, KRA taxes, clearing and NTSA registration. As a result, you know the real cost before you commit a single shilling.</p>
 <p>Below you will find a live price table, a model-by-model breakdown, our full import services and honest ownership costs. Furthermore, you will learn why a locally used Range Rover in Westlands can cost more over three years than a fresh import.</p>
 ${cta('Want a Range Rover quote today?', 'Tell us the model, year and colour you want.', 'Hi Buy Car in Kenya, I want a quote for a Range Rover.')}
 
@@ -45,14 +45,14 @@ ${table(['land-rover-range-rover-evoque', 'land-rover-range-rover-velar', 'land-
 <h2>What decides the Range Rover price in Kenya?</h2>
 <p>Five factors explain almost every price difference you will see. First, <b>year of first registration</b>. A ${YEAR - 1} car costs far more than a ${MIN_YEAR} car, and anything older is not importable. Second, <b>engine and fuel</b>. Diesels attract different excise duty from petrols, while plug-in hybrids sit in their own bracket.</p>
 <p>Third, <b>source market</b>. Ex-UK Range Rovers usually come with full dealer history and higher specs. Ex-Japan units are rarer but often have very low mileage. Fourth, <b>KRA valuation</b>. KRA taxes the car on its CRSP value, not on what you paid. Therefore, two identical cars bought at different prices pay the same duty.</p>
-<p>Finally, <b>condition and mileage</b>. A cheap Range Rover with a tired air suspension is not cheap. Consequently, we inspect every unit and share photos and reports before purchase. Read our <a href="/how-to-import-a-car-to-kenya/">step-by-step import guide</a> for the full tax breakdown.</p>
+<p>Finally, <b>condition and mileage</b>. A cheap Range Rover with a tired air suspension is not cheap. Consequently, we inspect every unit and share photos and reports before purchase. Read our <a href="/blog/kra-import-duty-calculator-kenya/">step-by-step import guide</a> for the full tax breakdown.</p>
 
 <h2>Our services: Range Rover imports across Kenya</h2>
 <p>Buy Car in Kenya handles every step from the UK or Japanese seller to your driveway. Here is exactly what we do for Range Rover buyers in Nairobi, Mombasa, Kisumu, Eldoret and every other county.</p>
 
 <h3>1. Range Rover sourcing from the UK for Nairobi buyers</h3>
 <p>The UK is the home market of Land Rover. As a result, it has the deepest supply of right-hand-drive Range Rovers in the world. We search approved-used dealers, main-dealer part exchanges and trusted trade auctions for your exact spec.</p>
-<p>Every UK car comes with an MOT history we can check online. In addition, most have a stamped service book from a Land Rover dealer. That record matters when you later sell the car in Westlands, Runda or Muthaiga. Learn more on our <a href="/import-from/uk/">import from UK page</a> or in our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a>.</p>
+<p>Every UK car comes with an MOT history we can check online. In addition, most have a stamped service book from a Land Rover dealer. That record matters when you later sell the car in Westlands, Runda or Muthaiga. Learn more on our <a href="/blog/import-cars-from-uk-to-kenya/">import from UK page</a> or in our <a href="/blog/import-cars-from-uk-to-kenya/">UK import guide</a>.</p>
 
 <h3>2. Range Rover import from Japan to Mombasa</h3>
 <p>Japan also exports Range Rovers, although in smaller numbers. Japanese owners drive very little, and cars are graded at auction. For instance, a grade 4.5 Velar with 25,000 km is not unusual.</p>
@@ -76,7 +76,7 @@ ${table(['land-rover-range-rover-evoque', 'land-rover-range-rover-velar', 'land-
 
 <h3>7. Range Rover financing, insurance and trade-in support</h3>
 <p>Many buyers fund a Range Rover through bank asset finance. We provide the pro-forma invoice, valuation details and documents that Kenyan banks request. In addition, we can connect you with insurers for comprehensive cover from the day the car lands.</p>
-<p>Want to trade in your current car? Tell us what you drive. Meanwhile, we can advise on its value so you plan the balance properly. Ask us through the <a href="/import-request/">import request form</a> or the order form on this page.</p>
+<p>Want to trade in your current car? Tell us what you drive. Meanwhile, we can advise on its value so you plan the balance properly. Ask us through the <a href="/used-cars/">import request form</a> or the order form on this page.</p>
 
 ${cta('Ready to compare Range Rover quotes?', 'We can price a Sport, Velar and Evoque side by side.', 'Hi Buy Car in Kenya, please compare Range Rover Sport, Velar and Evoque prices for me.')}
 

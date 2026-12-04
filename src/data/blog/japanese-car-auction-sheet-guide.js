@@ -133,7 +133,7 @@ ${h.specs('toyota-corolla-fielder')}
 <p>We serve buyers across Nairobi, including Kilimani, Westlands, South B, South C, Syokimau, Ruaka and Rongai. We also serve Nakuru, Eldoret, Kisumu, Thika, Nyeri, Nanyuki, Machakos, Meru and Kakamega. At the coast, we serve Mombasa, Nyali and Malindi.</p>
 
 <h2>Start your Japan import</h2>
-<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want to import a car from Japan.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or browse <a href="/import-from/japan/">cars from Japan</a>.</p>
+<p>Use the order form on this page, call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I want to import a car from Japan.')}. You can also read our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import guide</a> or browse <a href="/blog/import-cars-from-japan-to-kenya/">cars from Japan</a>.</p>
 `,
     faq: [
       ['What does auction grade 4.5 mean?', 'Grade 4.5 means very good condition with only small marks or minor wear. It is a sweet spot for quality and value.'],

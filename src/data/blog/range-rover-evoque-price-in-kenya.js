@@ -52,11 +52,11 @@ ${h.specs(r)}
 
 <h3>1. Evoque sourcing from the UK</h3>
 <p>The UK has a large supply of new-shape Evoques. Many are approved-used cars with warranties and full service histories. We shortlist cars by engine, trim, colour and budget.</p>
-<p>MOT records and service books confirm the mileage. See our <a href="/import-from/uk/">UK import page</a> for more.</p>
+<p>MOT records and service books confirm the mileage. See our <a href="/blog/import-cars-from-uk-to-kenya/">UK import page</a> for more.</p>
 
 <h3>2. Low-mileage Evoques from Japan</h3>
 <p>Japanese Evoques are often low-mileage and very clean. Auction sheets describe the condition in detail. In addition, Japanese owners tend to service at dealers.</p>
-<p>We translate auction sheets and convert infotainment to English where needed. See our <a href="/import-from/japan/">Japan import page</a>.</p>
+<p>We translate auction sheets and convert infotainment to English where needed. See our <a href="/blog/import-cars-from-japan-to-kenya/">Japan import page</a>.</p>
 
 <h3>3. All-inclusive landed price</h3>
 <p>Our quote includes the car, freight, insurance, KRA taxes, port charges, clearing and registration. In other words, there are no surprise costs at the port.</p>
@@ -141,7 +141,7 @@ ${cta('Comparing an Evoque and a Discovery Sport?', 'We can quote both side by s
 
 <h2>How to order a Range Rover Evoque</h2>
 <p>Open the ${c(r, 'Range Rover Evoque')} page, choose a version and tap "Order this spec". Alternatively, use the order form on this page. We reply with real cars and a free, all-inclusive quote.</p>
-<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the Range Rover Evoque.')}. You can also read our <a href="/blog/range-rover-price-in-kenya/">Range Rover price guide</a>, browse <a href="/make/land-rover/">Land Rover models</a> or send an <a href="/import-request/">import request</a>.</p>
+<p>Questions? Call ${telA()} or WhatsApp ${waA('Hi Buy Car in Kenya, I have a question about the Range Rover Evoque.')}. You can also read our <a href="/blog/range-rover-price-in-kenya/">Range Rover price guide</a>, browse <a href="/make/land-rover/">Land Rover models</a> or send an <a href="/used-cars/">import request</a>.</p>
 `,
     faq: [
       ['How much is a Range Rover Evoque in Kenya?', `A compliant Range Rover Evoque lands in Kenya from about ${F(r)} for the D180 SE. The P250 R-Dynamic costs about ${P(r, 'p250-r-dynamic')}.`],
