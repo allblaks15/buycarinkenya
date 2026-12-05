@@ -34,6 +34,7 @@ export const db = () => (ready ||= sql.transaction([
   sql`CREATE INDEX IF NOT EXISTS listings_status_idx ON listings (status, approved_at DESC)`,
   sql`CREATE INDEX IF NOT EXISTS listings_user_idx ON listings (user_email)`,
   sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS county text, ADD COLUMN IF NOT EXISTS estate text, ADD COLUMN IF NOT EXISTS seller_type text`,
+  sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS reminders_sent int NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS last_reminder_at timestamptz`,
   sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'sale', ADD COLUMN IF NOT EXISTS available_days jsonb NOT NULL DEFAULT '[]', ADD COLUMN IF NOT EXISTS driver text, ADD COLUMN IF NOT EXISTS min_days int`,
   sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS package text, ADD COLUMN IF NOT EXISTS expires_at timestamptz, ADD COLUMN IF NOT EXISTS accident text, ADD COLUMN IF NOT EXISTS extras jsonb NOT NULL DEFAULT '[]'`,
   sql`CREATE TABLE IF NOT EXISTS payments (reference text PRIMARY KEY, listing_id int NOT NULL, user_email text NOT NULL, package text NOT NULL, amount int NOT NULL,
@@ -226,6 +227,42 @@ export async function settlePayment(tx) {
   const saved = await activate(l, { pkg: pay.package, ref: pay.reference });
   await notifyStaff(`Paid online: KSh ${pay.amount} for ${listingTitle(saved)}`, `Paystack payment ${pay.reference} succeeded. ${listingTitle(saved)} (${PACKAGES[pay.package].name} package) is now live automatically:\n${listingUrl(saved)}\n\nSeller: ${saved.seller_name || ''} ${saved.phone} <${saved.user_email}>`);
   return saved;
+}
+
+// ---------------------------------------------------------------- invoices for unpaid listings
+export const MAX_REMINDERS = 25; // one reminder a day, for up to 25 days
+// A signed link that opens Paystack checkout for one listing without signing in (used in invoice emails)
+export const payLinkSig = (id) => createHmac('sha256', SECRET).update(`pay:${id}`).digest('base64url').slice(0, 32);
+export const payLink = (l) => `${SITE.url}/api/pay?listing=${l.id}&sig=${payLinkSig(l.id)}`;
+export function invoiceMail(l, n) {
+  const p = pkgOf(l);
+  const what = l.kind === 'hire' ? 'for hire' : 'for sale';
+  const clients = l.kind === 'hire' ? 'people who want to hire it' : 'buyers';
+  const left = MAX_REMINDERS - n;
+  return {
+    to: l.user_email,
+    subject: `Invoice: KSh ${p.price.toLocaleString('en')} to put your ${listingTitle(l)} live`,
+    text: `Hi${l.seller_name ? ' ' + l.seller_name : ''},
+
+Your ${listingTitle(l)} ${what} on ${SITE.name} is saved but not live yet.
+
+INVOICE
+Listing: ${listingTitle(l)} ${what}
+Package: ${p.name}
+Amount due: KSh ${p.price.toLocaleString('en')}
+
+Pay to go live and start getting clients. As soon as your payment goes through, your listing becomes live and ${clients} contact you directly on WhatsApp and by phone.
+
+Pay now with Paystack (M-Pesa or card):
+${payLink(l)}
+
+Or pay via M-Pesa: Lipa na M-Pesa > Paybill > Business number ${PAYMENT.paybill} > Account number ${PAYMENT.account} > KSh ${p.price.toLocaleString('en')}, then enter the M-Pesa code on your account page: ${SITE.url}/account/
+
+${left > 0 ? `We will remind you once a day (${left} more reminder${left === 1 ? '' : 's'}). To stop reminders, pay or delete the listing from your account.` : 'This is your last reminder.'}
+
+${SITE.name}
+${SITE.url}`,
+  };
 }
 
 export const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

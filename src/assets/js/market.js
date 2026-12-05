@@ -189,7 +189,7 @@
         // Renewals (and unpaid listings) can switch package here
         pick.innerHTML = Object.entries(PKG).filter(([, p]) => p.kind === (l.kind || 'sale')).map(([id, p]) => `<option value="${id}">${p.name}: KSh ${p.price.toLocaleString('en')}</option>`).join('');
         $('[data-renew-pkg]', el).hidden = false; pick.value = l.package;
-        const amount = () => { const p = PKG[pick.value]; $('[data-pay-title]', box).textContent = `${l.status === 'expired' ? 'Renew' : 'Pay'}: ${p.name} package, KSh ${p.price.toLocaleString('en')}`; $('[data-pay-amount]', box).textContent = `KSh ${p.price.toLocaleString('en')}`; $('[data-pay-online]', box).textContent = `Pay KSh ${p.price.toLocaleString('en')} online with Paystack`; };
+        const amount = () => { const p = PKG[pick.value]; $('[data-pay-title]', box).textContent = `${l.status === 'expired' ? 'Renew' : 'Pay'}: ${p.name} package, KSh ${p.price.toLocaleString('en')}`; $('[data-pay-amount]', box).textContent = `KSh ${p.price.toLocaleString('en')}`; $('[data-pay-online]', box).textContent = `Pay KSh ${p.price.toLocaleString('en')} with Paystack`; };
         pick.addEventListener('change', amount); amount();
         // Paystack checkout: we come back to /account/?reference=… when it is done
         $('[data-pay-online]', box).addEventListener('click', async (e) => {
@@ -338,7 +338,6 @@
       if (!d.county) return 'Choose the county where the car is.';
       if (!String(d.location || '').trim()) return lf.location.value === 'Other' ? 'Type the town where the car is.' : 'Choose the town or constituency.';
       if (d.kind !== 'hire' && !d.accident) return 'Say whether the car has been in an accident.';
-      if (!pkgLocked && !d.package) return 'Choose a package.';
       if (!/^(?:254|0)?[17]\d{8}$/.test(num(d.phone))) return 'Enter a valid Kenyan phone number, e.g. 0712 345 678.';
       if (!user && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(d.email || '').trim())) return 'Enter your email address. We send a code to confirm it.';
       return '';
@@ -361,21 +360,31 @@
       panel('otp'); otpForm.reset(); showErr(otpForm, ''); otpForm.code.focus();
     }
     // New cars: details -> payment -> (new sellers) email code -> saved
-    function showPay() {
-      const p = PKG[draft.package];
-      $('[data-pay-summary]', payStep).innerHTML = `<b>${esc(p.name)} package</b> for your ${esc(`${draft.year} ${draft.make} ${draft.model}`)}: <b>KSh ${p.price.toLocaleString('en')}</b>`;
+    // Last step: the package for this kind of listing, then payment
+    function updatePay() {
+      const r = payStep.querySelector(`[data-step-pkgs="${draft.kind || 'sale'}"] input[name=package]:checked`);
+      draft.package = r.value;
+      const p = PKG[r.value];
       $('[data-pay-amount]', payStep).textContent = `KSh ${p.price.toLocaleString('en')}`;
-      $('[data-paystep-online]', payStep).textContent = `Pay KSh ${p.price.toLocaleString('en')} online with Paystack`;
-      payForm.reset(); showErr(payForm, ''); panel('pay');
+      $('[data-paystep-online]', payStep).textContent = `Pay KSh ${p.price.toLocaleString('en')} with Paystack`;
     }
+    function showPay() {
+      const kind = draft.kind || 'sale';
+      $$('[data-step-pkgs]', payStep).forEach((el) => { el.hidden = el.dataset.stepPkgs !== kind; });
+      const radios = $$(`[data-step-pkgs="${kind}"] input[name=package]`, payStep);
+      if (!radios.some((r) => r.checked)) radios.forEach((r) => { r.checked = r.value === (kind === 'hire' ? 'h1m' : '1m'); });
+      $('[data-pay-car]', payStep).textContent = `Your ${draft.year} ${draft.make} ${draft.model} ${kind === 'hire' ? 'for hire' : 'for sale'}`;
+      updatePay(); payForm.reset(); showErr(payStep, ''); panel('pay');
+    }
+    payStep.addEventListener('change', (e) => { if (e.target.name === 'package' && draft) updatePay(); });
     async function proceed(btn) {
       if (!user) {
         busy(btn, true, 'Sending email code…');
-        try { await requestCode(draft.email.trim()); } catch (err) { showErr(payForm, err.message); } finally { busy(btn, false); }
+        try { await requestCode(draft.email.trim()); } catch (err) { showErr(payStep, err.message); } finally { busy(btn, false); }
         return;
       }
       busy(btn, true, 'Saving your listing…');
-      try { await save(draft); } catch (err) { showErr(payForm, err.message); } finally { busy(btn, false); }
+      try { await save(draft); } catch (err) { showErr(payStep, err.message); } finally { busy(btn, false); }
     }
     lf.addEventListener('submit', async (e) => {
       e.preventDefault(); showErr(lf, '');
@@ -388,13 +397,13 @@
       try { await save(data); } catch (err) { showErr(lf, err.message); } finally { busy(btn, false); }
     });
     payForm.addEventListener('submit', (e) => {
-      e.preventDefault(); showErr(payForm, '');
+      e.preventDefault(); showErr(payStep, '');
       const code = payForm.mpesa_code.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!/^[A-Z0-9]{10}$/.test(code)) return showErr(payForm, 'Enter the 10-character M-Pesa code from your confirmation SMS, e.g. TKL4XY7Q2B.');
+      if (!/^[A-Z0-9]{10}$/.test(code)) return showErr(payStep, 'Enter the 10-character M-Pesa code from your confirmation SMS, e.g. TKL4XY7Q2B.');
       draft.mpesa_code = code; delete draft.payOnline;
       proceed($('[data-paystep-submit]', payForm));
     });
-    $('[data-paystep-online]', payStep).addEventListener('click', (e) => { showErr(payForm, ''); delete draft.mpesa_code; draft.payOnline = true; proceed(e.target); });
+    $('[data-paystep-online]', payStep).addEventListener('click', (e) => { showErr(payStep, ''); delete draft.mpesa_code; draft.payOnline = true; proceed(e.target); });
     $('[data-paystep-back]', payStep).addEventListener('click', () => panel('form'));
     otpForm.code.addEventListener('input', () => { otpForm.code.value = num(otpForm.code.value).slice(0, 6); if (otpForm.code.value.length === 6) otpForm.requestSubmit(); });
     otpForm.addEventListener('submit', async (e) => {
@@ -404,7 +413,7 @@
       setAnon(); busy(btn, false); busy(btn, true, 'Saving your listing…');
       try { await save(draft); } catch (err) {
         // e.g. an M-Pesa code already used: back to the payment step, otherwise back to the details
-        if (/M-Pesa/.test(err.message)) { showPay(); showErr(payForm, err.message); } else { panel('form'); showErr(lf, err.message); }
+        if (/M-Pesa/.test(err.message)) { showPay(); showErr(payStep, err.message); } else { panel('form'); showErr(lf, err.message); }
       } finally { busy(btn, false); }
     });
     $('[data-otp-back]', acct).addEventListener('click', () => panel(draft && !editing ? 'pay' : 'form'));

@@ -341,17 +341,15 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
   <div data-my-list class="my-list"></div>
   <div class="empty" data-my-empty hidden><h2 style="font-size:1.3rem">You haven't listed a car yet</h2><p class="muted">Add photos, set your price and reach buyers directly. Packages from KSh ${FROM}.</p><a class="btn btn-primary" href="#new">Sell a car</a></div>
   <template data-pay-template><div class="pay-box">
-    <b data-pay-title>Pay to publish</b>
-    <label class="field" data-renew-pkg hidden><span>Choose a package</span><select name="package">${PACKAGES.map((p) => `<option value="${p.id}">${p.name}: ${kshs(p.price)}</option>`).join('')}</select></label>
-    <span class="pay-label">Pay with M-Pesa Paybill</span>
-    ${payHow}
-    <form data-form="pay" class="pay-form" novalidate><label class="field"><span>M-Pesa code from your SMS</span><input name="mpesa_code" placeholder="e.g. TKL4XY7Q2B" maxlength="12" autocapitalize="characters" autocomplete="off" required></label><button class="btn btn-primary" type="submit">Submit code</button></form>
-    <p class="small muted" style="margin:0">We confirm your M-Pesa code and put your car live, usually within a few hours.</p>
-    <div class="pay-alt">
-      <span class="pay-label">Or pay online (M-Pesa or card)</span>
-      <button class="btn btn-ghost btn-block" type="button" data-pay-online>Pay online with Paystack</button>
-      <p class="small muted" style="margin:0">Secure checkout by Paystack. Your car goes live as soon as the payment goes through.</p>
-    </div>
+    <b data-pay-title>Pay to go live</b>
+    <label class="field" data-renew-pkg hidden><span>Package</span><select name="package"></select></label>
+    <p class="small" style="margin:0">Pay to go live and start getting clients. Your listing becomes live as soon as your payment goes through.</p>
+    <button class="btn btn-primary btn-block" type="button" data-pay-online>Pay with Paystack</button>
+    <details class="pay-manual"><summary class="small">Or pay via M-Pesa Paybill and enter the code</summary>
+      ${payHow}
+      <form data-form="pay" class="pay-form" novalidate><label class="field"><span>M-Pesa code from your SMS</span><input name="mpesa_code" placeholder="e.g. TKL4XY7Q2B" maxlength="12" autocapitalize="characters" autocomplete="off" required></label><button class="btn btn-ghost" type="submit">Submit code</button></form>
+      <p class="small muted" style="margin:0">Paybill payments are checked by our team before your car goes live.</p>
+    </details>
     <p class="error-msg" data-error hidden></p>
   </div></template>
 </section>
@@ -406,14 +404,6 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
       <p class="hint" style="margin:0 0 10px">Tick everything the car has. Buyers filter and compare on these.</p>
       <div class="chips extras-chips">${EXTRAS.map((x) => `<label class="chip"><input type="checkbox" name="extras" value="${esc(x)}">${esc(x)}</label>`).join('')}</div>
     </fieldset>
-    <fieldset data-pkg-field data-sale-only><legend>Choose your package <b class="req">*</b></legend>
-      <div class="pkg-pick">${PACKAGES.map((p) => `<label class="pkg-option${p.tag === 'Sell your car faster' ? ' pkg-hot' : ''}"><input type="radio" name="package" value="${p.id}"${p.id === '1m' ? ' checked' : ''}><span class="pkg-name"><b>${p.name}</b>${p.tag ? `<small>${p.tag}</small>` : ''}<small class="muted">${p.blurb}</small></span><b class="num">${kshs(p.price)}</b></label>`).join('')}</div>
-      <p class="hint" style="margin:10px 0 0">You pay by M-Pesa after saving. Your package starts when your car goes live.</p>
-    </fieldset>
-    <fieldset data-pkg-field data-hire-only hidden><legend>Choose your hire package <b class="req">*</b></legend>
-      <div class="pkg-pick">${HIRE_PACKAGES.map((p) => `<label class="pkg-option${p.tag ? ' pkg-hot' : ''}"><input type="radio" name="package" value="${p.id}"${p.id === 'h1m' ? ' checked' : ''} disabled><span class="pkg-name"><b>${p.name}</b>${p.tag ? `<small>${p.tag}</small>` : ''}<small class="muted">${p.blurb}</small></span><b class="num">${kshs(p.price)}</b></label>`).join('')}</div>
-      <p class="hint" style="margin:10px 0 0">You pay by M-Pesa after saving. Your package starts when your car goes live.</p>
-    </fieldset>
     <fieldset><legend>Your details</legend>
       <div class="grid-2">
         <div class="field" data-sale-only style="grid-column:1/-1"><span class="field-label">I am a <b class="req">*</b></span><div class="chips">${['Private seller', 'Dealer'].map((t, i) => `<label class="chip"><input type="radio" name="seller_type" value="${t}"${i ? '' : ' checked'}>${t}</label>`).join('')}</div></div>
@@ -425,25 +415,27 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
       <p class="hint">People WhatsApp or call your number directly, and it's shown only while your car is live. <span data-anon-only>We email you a 6-digit code to confirm it's you, and you use the same email to manage your listing later.</span></p>
     </fieldset>
     <p class="error-msg" data-error hidden></p>
-    <div class="form-actions"><button class="btn btn-primary" type="submit" data-save>Save and continue</button><a class="btn btn-ghost" href="#" data-back>Cancel</a></div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit" data-save>Continue: choose package</button><a class="btn btn-ghost" href="#" data-back>Cancel</a></div>
     <p class="small muted" data-anon-only style="margin-top:12px">Already listed a car? <a href="#" data-signin-link>Sign in to manage it</a></p>
   </form>
   <div class="auth-card pay-step" data-pay-step hidden>
-    <h2 style="font-size:1.4rem;margin:0 0 6px">Pay for your listing</h2>
-    <p data-pay-summary style="margin:0 0 12px"></p>
-    <span class="pay-label">Pay with M-Pesa Paybill</span>
-    ${payHow}
-    <form data-form="paystep" novalidate style="margin-top:12px">
-      <label class="field"><span>M-Pesa code from your SMS</span><input name="mpesa_code" placeholder="e.g. TKL4XY7Q2B" maxlength="12" autocapitalize="characters" autocomplete="off" required class="code-input" style="letter-spacing:.15em;font-size:1.2rem"></label>
-      <p class="error-msg" data-error hidden></p>
-      <button class="btn btn-primary btn-block" type="submit" data-paystep-submit>I've paid: continue</button>
-      <p class="small" style="margin:4px 0 0"><button class="linkish" type="button" data-paystep-back>← Edit details</button></p>
-    </form>
-    <div class="pay-alt">
-      <span class="pay-label">Or pay online (M-Pesa or card)</span>
-      <button class="btn btn-ghost btn-block" type="button" data-paystep-online>Pay online with Paystack</button>
-      <p class="small muted" style="margin:0">We confirm your email first, then open Paystack's secure checkout.</p>
-    </div>
+    <h2 style="font-size:1.4rem;margin:0 0 6px">Choose your package & pay</h2>
+    <p class="muted" style="margin:0 0 12px" data-pay-car></p>
+    <div class="pkg-pick" data-step-pkgs="sale">${PACKAGES.map((p) => `<label class="pkg-option${p.tag ? ' pkg-hot' : ''}"><input type="radio" name="package" value="${p.id}"${p.id === '1m' ? ' checked' : ''}><span class="pkg-name"><b>${p.name}</b>${p.tag ? `<small>${p.tag}</small>` : ''}<small class="muted">${p.blurb}</small></span><b class="num">${kshs(p.price)}</b></label>`).join('')}</div>
+    <div class="pkg-pick" data-step-pkgs="hire" hidden>${HIRE_PACKAGES.map((p) => `<label class="pkg-option${p.tag ? ' pkg-hot' : ''}"><input type="radio" name="package" value="${p.id}"${p.id === 'h1m' ? ' checked' : ''}><span class="pkg-name"><b>${p.name}</b>${p.tag ? `<small>${p.tag}</small>` : ''}<small class="muted">${p.blurb}</small></span><b class="num">${kshs(p.price)}</b></label>`).join('')}</div>
+    <p class="note small" style="margin:12px 0"><b>Pay to go live and start getting clients.</b> Your listing becomes live as soon as your payment goes through, and people start contacting you on WhatsApp and by phone.</p>
+    <button class="btn btn-primary btn-block" type="button" data-paystep-online>Pay with Paystack</button>
+    <p class="small muted" style="margin:6px 0 0">M-Pesa or card, secure checkout by Paystack. <span data-anon-only>We confirm your email first, then open checkout.</span></p>
+    <details class="pay-manual" style="margin-top:12px"><summary class="small">Or pay via M-Pesa Paybill and enter the code</summary>
+      ${payHow}
+      <form data-form="paystep" novalidate>
+        <label class="field"><span>M-Pesa code from your SMS</span><input name="mpesa_code" placeholder="e.g. TKL4XY7Q2B" maxlength="12" autocapitalize="characters" autocomplete="off" required class="code-input" style="letter-spacing:.15em;font-size:1.2rem"></label>
+        <button class="btn btn-ghost btn-block" type="submit" data-paystep-submit>I've paid: continue</button>
+        <p class="small muted" style="margin:6px 0 0">Paybill payments are checked by our team before your car goes live.</p>
+      </form>
+    </details>
+    <p class="error-msg" data-error hidden></p>
+    <p class="small" style="margin:10px 0 0"><button class="linkish" type="button" data-paystep-back>← Edit details</button></p>
   </div>
   <div class="auth-card otp-step" data-otp-step hidden>
     <h2 style="font-size:1.4rem;margin:0 0 6px">Confirm your email</h2>
