@@ -14,6 +14,8 @@ export const PACKAGES = {
   h1w: { kind: 'hire', name: '1 week', days: 7, price: 450 },
   h2w: { kind: 'hire', name: '2 weeks', days: 14, price: 750 },
   h1m: { kind: 'hire', name: '1 month', days: 30, price: 950 },
+  // Cars posted by staff (admin or editor): free, live at once, no end date
+  staff: { kind: 'staff', name: 'Staff listing', days: null, price: 0 },
 };
 export const pkgOf = (l) => PACKAGES[l.package] || (l.kind === 'hire' ? PACKAGES.h1m : PACKAGES.unlimited);
 export const MAX_PHOTOS = 12;

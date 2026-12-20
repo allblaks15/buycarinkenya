@@ -461,6 +461,8 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
   // ---------------------------------------------------------------- Admin
   add('/admin/', layout({ path: '/admin/', noindex: true, bar: 'none', title: `Admin | ${site.name}`, description: 'Marketplace admin.', body: `<div class="wrap account" data-page="admin">
 <div class="account-head"><div><h1 style="font-size:1.8rem;margin:0">Marketplace admin</h1><p class="muted small" style="margin:4px 0 0">Confirm M-Pesa payments (Paybill ${pay.paybill}, account ${pay.account}) before cars go live.</p></div></div>
+<p class="btns" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0"><a class="btn btn-primary" href="/account/#new">+ Add car for sale</a><a class="btn btn-dark" href="/list-car-for-hire/">+ Add car for hire</a><a class="btn btn-ghost" href="/account/">My posted cars</a></p>
+<p class="muted small" style="margin:6px 0 0">Cars you add as staff go live immediately, free, with no end date and no limit.</p>
 <p data-admin-msg class="muted"></p>
 <div class="chips admin-tabs" data-admin-tabs hidden>${[['pending_review', 'To confirm'], ['active', 'Live'], ['expired', 'Expired'], ['awaiting_payment', 'Unpaid'], ['rejected', 'Rejected'], ['sold', 'Sold'], ['all', 'All']].map(([v, t], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-status="${v}">${t} <span class="count" data-count="${v}"></span></button>`).join('')}</div>
 <div data-admin-list class="my-list" style="margin-top:16px"></div>

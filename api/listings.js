@@ -3,7 +3,7 @@
 //   GET  ?mine=1                                            -> the signed-in seller's listings (any status)
 //   POST { action: 'create' | 'update' | 'pay' | 'sold' | 'relist' | 'delete', ... }
 import { del } from '@vercel/blob';
-import { route, body, json, fail, sql, requireUser, cleanListing, publicListing, slugify, listingTitle, notifyStaff, kes, PAYMENT, PACKAGES, pkgOf, statusOf, LIVE, HttpError } from './_lib.js';
+import { route, body, json, fail, sql, requireUser, roleOf, cleanListing, publicListing, slugify, listingTitle, notifyStaff, kes, PAYMENT, PACKAGES, pkgOf, statusOf, LIVE, HttpError } from './_lib.js';
 
 const PAGE = 24;
 const mine = (l) => ({ ...publicListing(l), phone: l.phone, mpesa_code: l.mpesa_code, reject_reason: l.reject_reason, views: l.views, created_at: l.created_at,
@@ -74,6 +74,18 @@ export const POST = route(async (req) => {
   const b = await body(req);
 
   if (b.action === 'create') {
+    // Admins and editors post without paying and without limits: the car goes live at once with no end date
+    if (await roleOf(u.email)) {
+      const l = cleanListing(b);
+      const [row] = await sql`INSERT INTO listings (user_email, kind, available_days, driver, min_days, make, model, year, price, mileage, fuel, transmission, body, engine_cc, colour, condition, location, county, estate, description, seller_name, seller_type, phone, photos, accident, extras, package,
+          status, approved_at, expires_at)
+        VALUES (${u.email}, ${l.kind}, ${JSON.stringify(l.available_days)}, ${l.driver}, ${l.min_days}, ${l.make}, ${l.model}, ${l.year}, ${l.price}, ${l.mileage}, ${l.fuel}, ${l.transmission}, ${l.body}, ${l.engine_cc}, ${l.colour}, ${l.condition}, ${l.location}, ${l.county}, ${l.estate}, ${l.description}, ${l.seller_name}, ${l.seller_type}, ${l.phone}, ${JSON.stringify(l.photos)}, ${l.accident}, ${JSON.stringify(l.extras)}, 'staff',
+          'active', now(), NULL)
+        RETURNING id`;
+      const slug = `${slugify(`${l.year} ${l.make} ${l.model}${l.kind === 'hire' ? ' for hire' : ''} ${l.location}`)}-${row.id}`;
+      const [saved] = await sql`UPDATE listings SET slug = ${slug} WHERE id = ${row.id} RETURNING *`;
+      return json({ listing: mine(saved) });
+    }
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM listings WHERE user_email = ${u.email} AND status IN ('awaiting_payment', 'rejected')`;
     if (n >= 5) return fail(429, 'You have 5 unpaid listings. Pay for or delete one before adding another.');
     const l = cleanListing(b);

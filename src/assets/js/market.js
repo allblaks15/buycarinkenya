@@ -295,7 +295,7 @@
       const locked = l && !['awaiting_payment', 'rejected'].includes(l.status);
       for (const k of ['make', 'make_other', 'model', 'model_other', 'year']) lf.elements[k].disabled = !!locked || (k === 'model' && !lf.make.value);
       $('[data-locked-hint]', lf).hidden = !locked;
-      $('[data-save]', lf).textContent = l ? 'Save changes' : 'Continue: choose package';
+      $('[data-save]', lf).textContent = l ? 'Save changes' : user && user.role ? 'Publish now (staff, free)' : 'Continue: choose package';
       setAnon(); showErr(lf, ''); drawPhotos();
     }
     const showOther = () => { $('[data-make-other]', lf).hidden = lf.make.value !== 'Other'; $('[data-model-other]', lf).hidden = lf.model.value !== 'Other'; $('[data-town-other]', lf).hidden = lf.location.value !== 'Other'; };
@@ -392,6 +392,8 @@
       const data = collect(); const problem = check(data);
       if (problem) return showErr(lf, problem);
       store('bcik_phone', data.phone); store('bcik_name', data.seller_name); store('bcik_seller_type', data.seller_type);
+      // Staff (admin / editor) skip the package and payment: the car is published straight away
+      if (!editing && user && user.role) { const sb = $('[data-save]', lf); busy(sb, true, 'Publishing…'); try { await save(data); } catch (err) { showErr(lf, err.message); } finally { busy(sb, false); } return; }
       if (!editing) { draft = data; if (!user) store('bcik_email', data.email.trim()); showPay(); return; }
       const btn = $('[data-save]', lf); busy(btn, true, 'Saving…');
       try { await save(data); } catch (err) { showErr(lf, err.message); } finally { busy(btn, false); }
