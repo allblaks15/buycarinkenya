@@ -8,6 +8,7 @@ import { makeRenderCar } from './render-car.js';
 import { blogPosts, CLUSTERS } from './data/blog/index.js';
 import { marketPages, homeMarket } from './market-pages.js';
 import { seoPages, seoLinks } from './seo-pages.js';
+import { keywordPages, kwLinks } from './keyword-pages.js';
 import { readdir, rename } from 'node:fs/promises';
 
 const SRC = import.meta.dirname;
@@ -86,7 +87,34 @@ const bodyIcon = (b) => `<svg viewBox="0 0 64 30" fill="none" stroke="currentCol
 
 // ---------------------------------------------------------------- layout
 const sitemap = [];
-const navLinks = [['/used-cars/', 'Cars for Sale'], ['/car-hire/', 'Car Hire'], ['/sell-your-car/', 'Sell Your Car'], ['/hire-out-your-car/', 'Hire Out Your Car'], ['/cars/', 'Car Prices'], ['/blog/', 'Blog']];
+// Main menu: each item opens a panel of grouped links (desktop) or an expandable section (mobile drawer)
+const pick = (list, ...urls) => urls.map((u) => list.find(([, x]) => x === u)).filter(Boolean);
+const hireTown = (n) => [n, `/car-hire/${slugify(n)}/`]; const saleTown = (n) => [n, `/cars-for-sale/${slugify(n)}/`];
+const MENU = [
+  ['Cars for Sale', '/used-cars/', [
+    ['By type', [['SUVs', '/used-cars/type/suv/'], ['Pickups', '/used-cars/type/pickup/'], ['Saloon cars', '/used-cars/type/saloon/'], ['Station wagons', '/used-cars/type/station-wagon/'], ['Hybrid cars', '/used-cars/type/hybrid/'], ['7 seater cars', '/used-cars/type/7-seater/'], ['Luxury cars', '/used-cars/type/luxury/'], ['Commercial vehicles', '/used-cars/type/commercial/'], ['Trucks & lorries', '/used-cars/type/trucks-lorries/'], ['Matatus & buses', '/used-cars/type/matatus-buses/']]],
+    ['By budget', [['Under 300k', '/cars-under/300k/'], ['Under 500k', '/cars-under/500k/'], ['Under 700k', '/cars-under/700k/'], ['Under 1 million', '/cars-under/1-million/'], ['Under 1.5 million', '/cars-under/1-5-million/'], ['Under 2 million', '/cars-under/2-million/'], ['Under 3 million', '/cars-under/3-million/'], ['300k to 500k', '/cars-under/300k-to-500k/'], ['500k to 800k', '/cars-under/500k-to-800k/'], ['1m to 1.5m', '/cars-under/1-million-to-1-5-million/']]],
+    ['Popular searches', [['Locally used cars', '/used-cars/type/locally-used/'], ['Foreign used & ex-Japan', '/used-cars/type/foreign-used/'], ['Accident free cars', '/used-cars/type/accident-free/'], ['Direct from owners', '/used-cars/type/direct-owner/'], ['Dealers & car yards', '/used-cars/type/dealers/'], ['First & student cars', '/used-cars/type/first-car/'], ['Uber & Bolt cars', '/used-cars/type/uber-bolt/'], ['Manual cars', '/used-cars/type/manual/'], ['Repossessed & auction', '/used-cars/repossessed-auction-cars-kenya/']]],
+    ['By town', [...['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Kiambu', 'Ruiru', 'Rongai'].map(saleTown), ['All towns', '/sitemap/#towns']]],
+  ]],
+  ['Car Hire', '/car-hire/', [
+    ['Type of hire', [['Self drive', '/car-hire/self-drive/'], ['With driver / chauffeur', '/car-hire/with-driver/'], ['Cheap car hire', '/car-hire/cheap/'], ['Monthly & long term', '/car-hire/long-term/'], ['Car hire prices', '/car-hire/prices/'], ['Requirements', '/car-hire/requirements/']]],
+    ['Occasions', [['Airport transfers', '/car-hire/airport-transfers/'], ['Wedding cars', '/car-hire/wedding-cars/'], ['Luxury & executive', '/car-hire/luxury/'], ['4x4 & safari', '/car-hire/4x4-safari/'], ['Corporate & events', '/car-hire/corporate-events/'], ['For Uber & Bolt', '/car-hire/uber-bolt/']]],
+    ['Vans & trucks', [['Vans, minibuses & buses', '/car-hire/vans-and-buses/'], ['Pickups & lorries', '/car-hire/pickups-trucks/'], ['Toyota Hiace for hire', '/car-hire/model/toyota-hiace/'], ['Toyota Noah for hire', '/car-hire/model/toyota-noah/'], ['Toyota Alphard for hire', '/car-hire/model/toyota-alphard/']]],
+    ['Popular cars', [['Toyota Vitz', '/car-hire/model/toyota-vitz/'], ['Mazda Demio', '/car-hire/model/mazda-demio/'], ['Toyota Axio', '/car-hire/model/toyota-corolla-axio/'], ['Toyota Fielder', '/car-hire/model/toyota-corolla-fielder/'], ['Toyota Harrier', '/car-hire/model/toyota-harrier/'], ['Toyota Prado', '/car-hire/model/toyota-land-cruiser-prado/'], ['Land Cruiser V8', '/car-hire/model/toyota-land-cruiser-200/'], ['Range Rover Sport', '/car-hire/model/land-rover-range-rover-sport/'], ['All cars for hire', '/sitemap/#hire-models']]],
+    ['By town', [...['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Naivasha', 'Nanyuki', 'Diani'].map(hireTown), ['All towns', '/sitemap/#hire-towns']]],
+  ]],
+  ['Sell', '/sell-your-car/', [
+    ['Sell or hire out', [['Sell your car', '/sell-your-car/'], ['Sell my car fast', '/sell-your-car/sell-my-car-fast/'], ['Trade in your car', '/sell-your-car/trade-in/'], ['Damaged & accident cars', '/sell-your-car/damaged-accident-cars/'], ['Sell a car with a loan', '/sell-your-car/sell-car-with-loan/'], ['Hire out your car', '/hire-out-your-car/']]],
+    ['Paperwork & safety', [['Car valuation', '/sell-your-car/car-valuation-kenya/'], ['How to sell a car', '/sell-your-car/how-to-sell-a-car-in-kenya/'], ['Car sale agreement', '/sell-your-car/car-sale-agreement-kenya/'], ['NTSA logbook transfer', '/sell-your-car/ntsa-logbook-transfer/'], ['Sell your car safely', '/sell-your-car/sell-car-safely/']]],
+  ]],
+  ['Guides', '/blog/', [
+    ['Buying', [['How to buy a used car', '/used-cars/buying-guide/'], ['Pre-purchase inspection', '/used-cars/car-inspection-kenya/'], ['Best cars for Kenya', '/used-cars/best-cars-for-kenya/'], ['Car comparisons', '/used-cars/car-comparisons-kenya/'], ['Best cars for Uber & Bolt', '/used-cars/best-cars-for-uber-bolt-kenya/']]],
+    ['Money', [['Car financing', '/used-cars/car-financing-kenya/'], ['Bank car loans', '/used-cars/bank-car-loans-kenya/'], ['Lipa pole pole', '/used-cars/lipa-pole-pole-cars-kenya/'], ['Logbook loans', '/used-cars/logbook-loans-kenya/'], ['Car insurance', '/used-cars/car-insurance-kenya/']]],
+    ['Importing', [['Import from Japan', '/blog/import-cars-from-japan-to-kenya/'], ['Import from the UK', '/blog/import-cars-from-uk-to-kenya/'], ['8 year rule', '/blog/kenya-8-year-rule-car-import/'], ['KRA duty calculator', '/blog/kra-import-duty-calculator-kenya/'], ['Mombasa port clearing', '/blog/mombasa-port-car-clearing-guide/'], ['All guides', '/blog/']]],
+  ]],
+  ['Car Prices', '/cars/', null],
+];
 
 function layout({ path, title, description, body, jsonld = [], image, bar = 'global', noindex = false, priority = 0.6, preload, images = [] }) {
   if (!noindex) sitemap.push({ path, priority, images });
@@ -127,15 +155,17 @@ ${ld}
 <div class="topbar"><div class="wrap"><span>Buy, sell or hire a car in Kenya <span class="hide-sm">· Private sellers, dealers & car hire</span></span><span><a href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a></span></div></div>
 <header class="site"><div class="wrap">
   <a class="logo" href="/" aria-label="${site.name} home">${I.logo}<span>${site.name}<small>Buy · Sell · Hire</small></span></a>
-  <nav class="main" aria-label="Main">${navLinks.map(([h, t]) => `<a href="${h}"${cur(h)}>${t}</a>`).join('')}</nav>
+  <nav class="main" aria-label="Main">${MENU.map(([t, h, groups]) => groups
+    ? `<div class="nav-item"><a href="${h}"${cur(h)} aria-haspopup="true">${t}<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="mega" style="--cols:${groups.length}">${groups.map(([g, links]) => `<div class="mega-col"><h5>${g}</h5>${links.map(([lt, lu]) => `<a href="${lu}">${esc(lt)}</a>`).join('')}</div>`).join('')}</div></div>`
+    : `<div class="nav-item"><a href="${h}"${cur(h)}>${t}</a></div>`).join('')}</nav>
   <a class="btn btn-primary header-cta" href="/sell-your-car/">Sell Your Car</a>
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer" data-open-drawer>${I.menu}</button>
 </div></header>
 <div class="drawer" id="drawer" aria-hidden="true"><div class="drawer-bg" data-close-drawer></div><nav class="drawer-panel" aria-label="Mobile">
   <button class="icon-btn drawer-close" type="button" aria-label="Close menu" data-close-drawer>${I.close}</button>
-  <a href="/">Home</a><a href="/used-cars/">Cars for Sale</a><a href="/car-hire/">Car Hire</a><a href="/sell-your-car/">Sell Your Car</a><a href="/hire-out-your-car/">Hire Out Your Car</a><a href="/account/">My Account</a><a href="/cars/">Car Prices in Kenya</a><a href="/blog/">Blog & Guides</a>
-  <div class="label">Car hire</div>${seoLinks.hireTowns.slice(0, 6).map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join('')}
-  <div class="label">Body type</div>${Object.entries(BODIES).map(([, b]) => `<a href="/body-type/${b.slug}/">${b.plural}</a>`).join('')}
+  <a href="/">Home</a>${MENU.map(([t, h, groups]) => groups
+    ? `<details class="drawer-group"><summary>${t}</summary><a class="drawer-all" href="${h}">All ${t === 'Sell' ? 'selling' : t.toLowerCase()} →</a>${groups.map(([g, links]) => `<div class="label">${g}</div>${links.map(([lt, lu]) => `<a href="${lu}">${esc(lt)}</a>`).join('')}`).join('')}</details>`
+    : `<a href="${h}">${t}</a>`).join('')}<a href="/hire-out-your-car/">Hire Out Your Car</a><a href="/account/">My Account</a><a href="/app/">Download the App</a>
   <div class="label">Help</div><a href="/contact/">Contact Us</a><a href="/about/">About Buy Car in Kenya</a>
   <a class="btn btn-wa" href="${waGeneral}" target="_blank" rel="noopener" style="margin-top:14px">${I.wa} Chat on WhatsApp</a>
 </nav></div>
@@ -476,12 +506,13 @@ simplePage('/privacy/', 'Privacy policy', `Privacy Policy | ${site.name}`, `How 
     `<p>Vehicle photographs on this site are representative images sourced from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> under the free licences listed below. They were cropped, resized and watermarked ("Buy Car in Kenya") for this website; the watermark does not claim authorship of the original photographs. Photos in the price guide are representative; actual cars for sale and for hire are shown with their owners' own photos.</p><ul class="credits-list">${rows}</ul>`, 0.1);
 }
 {
-  const sec = (h, links) => `<h2>${h}</h2><ul class="sitemap-list">${links.map(([t, u]) => `<li><a href="${u}">${esc(t)}</a></li>`).join('')}</ul>`;
+  const sec = (h, links, id) => `<h2${id ? ` id="${id}"` : ''}>${h}</h2><ul class="sitemap-list">${links.map(([t, u]) => `<li><a href="${u}">${esc(t)}</a></li>`).join('')}</ul>`;
   const html = sec('Main pages', [['Home', '/'], ['Cars for sale', '/used-cars/'], ['Car hire', '/car-hire/'], ['Sell your car', '/sell-your-car/'], ['Hire out your car', '/hire-out-your-car/'], ['Car price guide', '/cars/'], ['About', '/about/'], ['Contact', '/contact/']])
-    + sec('Cars for sale by budget', seoLinks.budgets) + sec('Cars for sale by type', seoLinks.types) + sec('Cars for sale by town', seoLinks.towns) + sec('Buying & selling guides', seoLinks.guides)
+    + sec('Cars for sale by budget', seoLinks.budgets) + sec('Cars for sale by type', seoLinks.types) + sec('Cars for sale by town', seoLinks.towns, 'towns') + sec('Buying & selling guides', seoLinks.guides)
     + sec('Cars for sale by model', cars.map((c) => [`${c.name} for sale in Kenya`, `/used-cars/${c.slug}/`]))
     + sec('Blog & price guides', [['All guides', '/blog/'], ...posts.map((p) => [p.crumb, `/blog/${p.slug}/`])])
-    + sec('Car hire by town', seoLinks.hireTowns)
+    + sec('Car hire by town', seoLinks.hireTowns, 'hire-towns') + sec('Car hire services', kwLinks.hire) + sec('Cars for hire by model', kwLinks.hireModels(cars), 'hire-models')
+    + sec('Selling your car', kwLinks.sell) + sec('Buying, finance & insurance guides', kwLinks.guides)
     + sec('Body types', Object.values(BODIES).map((b) => [b.plural, `/body-type/${b.slug}/`]))
     + sec('Fuel types', Object.entries(FUELS).map(([f, o]) => [`${f} cars`, `/fuel/${o.slug}/`]))
     + MAKES.map((m) => sec(`${m} models & versions`, cars.filter((c) => c.make === m).flatMap((c) => [[c.name, `/cars/${c.slug}/`], ...(c.variants.length > 1 ? c.variants.map((v) => [`${c.name} ${v.name}`, `/cars/${c.slug}/${v.id}/`]) : [])]))).join('');
@@ -491,6 +522,7 @@ add('/404.html', layout({ path: '/404.html', noindex: true, title: `Page not fou
 
 marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, MAKES, BODIES, FUELS, YEAR, BUILD, cars });
 seoPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, grid, cars, BODIES, M, slugify, BUILD });
+keywordPages({ layout, add, site, esc, crumbs, faqHtml, faqLd, cars, M, BUILD });
 
 // ---------------------------------------------------------------- write
 await rm(OUT, { recursive: true, force: true });
@@ -533,7 +565,7 @@ await writeFile(join(OUT, 'site.webmanifest'), JSON.stringify({
   ],
 }));
 // Offline page for the web app (shown by sw.js when there is no connection)
-await writeFile(join(OUT, 'offline.html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e2a3a"><title>You are offline | ${site.name}</title>
+await writeFile(join(OUT, 'offline.html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0e2a3a"><title>You are offline | ${site.name}</title>
 <style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf8f4;color:#101820;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}img{width:72px;height:72px}h1{font-size:1.4rem;margin:16px 0 8px}p{color:#5b6670;margin:0 0 20px}button{font:inherit;font-weight:700;background:#c8410b;color:#fff;border:0;border-radius:12px;padding:12px 22px;cursor:pointer}</style></head>
 <body><main><img src="/assets/img/logo.png" alt=""><h1>You are offline</h1><p>Check your internet connection, then try again.</p><button onclick="location.reload()">Try again</button></main></body></html>`);
 await writeFile(join(OUT, 'favicon.svg'), I.logo.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));

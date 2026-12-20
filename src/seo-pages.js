@@ -1,4 +1,5 @@
 // Search landing pages for the marketplace: budgets, car types, locations, "<model> for sale in Kenya" and buyer/seller guides.
+import { KW_TYPES, KW_RANGES } from './keyword-pages.js';
 // Each page shows live listings (filled by market.js from /api/listings) plus catalogue data and advice specific to that page.
 
 const kesShort = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)} million` : `${n / 1000}k`);
@@ -20,12 +21,12 @@ const TIERS = [
     tip: 'Premium and luxury cars cost more to service and insure, so ask for service records and get a pre-purchase inspection from a specialist garage.' },
 ];
 const tierOf = (n) => TIERS.find((t) => n <= t.max);
-const BUDGETS = [250000, 300000, 350000, 400000, 450000, 500000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 1200000, 1300000, 1500000, 1800000, 2000000, 2500000, 3000000];
+const BUDGETS = [200000, 250000, 300000, 350000, 400000, 450000, 500000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 1200000, 1300000, 1500000, 1800000, 2000000, 2500000, 3000000];
 const budgetSlug = (n) => (n >= 1e6 ? `${String(n / 1e6).replace('.', '-')}-million` : `${n / 1000}k`);
 
 const BUY_TIPS = `<ul><li><b>See the car in person</b> and test drive it on a rough road as well as tarmac.</li><li><b>Check the logbook</b> matches the seller's ID, and run an <b>NTSA motor vehicle search</b> on eCitizen to confirm the owner and any caveats.</li><li><b>Get a pre-purchase inspection</b> at a garage you trust; it costs far less than a hidden fault.</li><li><b>Check the mileage</b> against service records and wear on the pedals, seats and steering wheel.</li><li><b>Never pay before the transfer</b> is agreed in a written sale agreement, and avoid paying deposits to "hold" a car you have not seen.</li></ul>`;
 
-const TYPES = [
+const TYPES_BASE = [
   { slug: 'suv', name: 'SUVs', h1: 'Affordable SUVs for sale in Kenya', q: 'body=SUV', cat: (c) => c.body === 'SUV', text: 'SUVs are the most wanted cars in Kenya for their ground clearance on murram and upcountry roads. Under KES 1.5 million look at the Nissan X-Trail, Subaru Forester and Toyota RAV4; under KES 2 million add the Mazda CX-5, Honda Vezel and older Toyota Harrier.' },
   { slug: 'pickup', name: 'pickups', h1: 'Cheap pickups for sale in Kenya', q: 'body=Pickup', cat: (c) => c.body === 'Pickup', text: 'Pickups (double cabs and single cabs) are the workhorses of Kenyan farms and businesses. The Toyota Hilux, Isuzu D-Max, Nissan Navara and Ford Ranger hold their value best and parts are easy to find.' },
   { slug: 'van', name: 'vans', h1: 'Cheap vans for sale in Kenya', q: 'bodies=Van,Bus', cat: (c) => c.body === 'Van' || c.body === 'Bus', text: 'Vans and minibuses suit deliveries, tours, schools and matatu work. The Toyota Hiace, Nissan NV350 Caravan and Toyota Probox are the most common, with parts in every town.' },
@@ -43,6 +44,8 @@ const TYPES = [
   { slug: 'fuel-efficient', name: 'fuel efficient cars', h1: 'Fuel efficient cars for sale in Kenya', q: 'bodies=Hatchback', cat: (c) => c.body === 'Hatchback', text: 'With fuel prices high, small engines and hybrids save the most: Toyota Vitz and Aqua, Honda Fit, Mazda Demio, Nissan Note and Suzuki Swift all return 18–30 km/L.' },
   { slug: 'uber-bolt', name: 'Uber and Bolt cars', h1: 'Cheap Uber and Bolt cars for sale in Kenya', q: 'bodies=Sedan,Hatchback,Station Wagon', cat: (c) => ['Sedan', 'Station Wagon'].includes(c.body) && c.priceFrom < 2.5, text: 'Ride-hailing drivers in Kenya favour economical, reliable cars with low running costs: Toyota Axio, Fielder, Premio, Belta, Mazda Demio and Honda Fit. Check the platform\'s current vehicle age and type rules before you buy.' },
 ];
+const TYPES = [...TYPES_BASE, ...KW_TYPES];
+const rangePath = (a, b) => `/cars-under/${budgetSlug(a)}-to-${budgetSlug(b)}/`;
 const LOCS = [
   ['Nairobi', 'county=Nairobi', 'Nairobi', 'Kenya\'s biggest car market, with sellers across Westlands, Kilimani, Karen, Kasarani, Embakasi and along Kiambu Road, Mombasa Road and Ngong Road.'],
   ['Mombasa', 'county=Mombasa', 'Mombasa', 'the coast\'s main market and home of the port where imported cars land, with sellers in Nyali, Bamburi, Mombasa Island and Likoni.'],
@@ -62,11 +65,23 @@ const LOCS = [
   ['Malindi', 'town=Malindi', 'Kilifi', 'on the north coast, with sellers in Malindi, Watamu and Kilifi.'],
   ['Diani', 'town=Diani', 'Kwale', 'on the south coast, with buyers and sellers around Diani and Ukunda.'],
   ['Nanyuki', 'town=Nanyuki', 'Laikipia', 'at the foot of Mt Kenya, where 4x4s and pickups are in demand.'],
+  ['Embu', 'county=Embu', 'Embu', 'on the eastern slopes of Mt Kenya, with buyers and sellers from Embu town, Runyenjes and Siakago.'],
+  ['Kisii', 'county=Kisii', 'Kisii', 'the busy commercial centre of the Gusii highlands, serving Kisii town, Ogembo and Suneka.'],
+  ['Narok', 'county=Narok', 'Narok', 'the gateway to the Maasai Mara, where 4x4s, pickups and safari vehicles are in demand.'],
+  ['Lamu', 'county=Lamu', 'Lamu', 'on the north coast, serving Mpeketoni, Mokowe and the mainland around Lamu.'],
+  ['Ruiru', 'town=Ruiru', 'Kiambu', 'a fast-growing town on the Thika Superhighway, close to Kahawa, Githurai, Juja and Membley.'],
+  ['Rongai', 'town=Rongai', 'Kajiado', 'Ongata Rongai and Kiserian on Magadi Road, a busy commuter area south of Nairobi.'],
+  ['Ngong', 'town=Ngong', 'Kajiado', 'Ngong town, Kibiku and Matasia at the foot of the Ngong Hills, near Karen and Lang\'ata.'],
+  ['Athi River', 'town=Athi River', 'Machakos', 'Athi River, Mlolongo and the export processing zone along Mombasa Road.'],
+  ['Kikuyu', 'town=Kikuyu', 'Kiambu', 'Kikuyu town, Kinoo and Thogoto on the Waiyaki Way and Southern Bypass.'],
+  ['Syokimau', 'town=Syokimau', 'Machakos', 'Syokimau, Katani and Mlolongo near JKIA and the Nairobi SGR terminus.'],
 ];
+// Neighbourhoods and car yard roads shown on the Nairobi pages
+const NAIROBI_AREAS = 'Westlands, Kilimani, Kileleshwa, Lavington, Parklands, Gigiri, Runda, Muthaiga, Karen, Lang\'ata, Nairobi CBD, Upper Hill, South B, South C, Embakasi, Donholm, Utawala, Kasarani, Roysambu, Kahawa, Githurai, Ruaka and along Ngong Road, Kiambu Road, Mombasa Road, Thika Road and Jamhuri';
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Link lists used by the home page, Cars for Sale and the HTML sitemap
 export const seoLinks = {
-  budgets: [...BUDGETS.map((n) => [`Cars under ${kesShort(n)}`, `/cars-under/${budgetSlug(n)}/`]), ['Cars 700k to 1 million', '/cars-under/700k-to-1-million/']],
+  budgets: [...BUDGETS.map((n) => [`Cars under ${kesShort(n)}`, `/cars-under/${budgetSlug(n)}/`]), ['Cars 700k to 1 million', '/cars-under/700k-to-1-million/'], ...KW_RANGES.map(([a, b]) => [`Cars ${kesShort(a)} to ${kesShort(b)}`, rangePath(a, b)])],
   types: TYPES.map((t) => [t.h1.replace(' for sale in Kenya', ''), `/used-cars/type/${t.slug}/`]),
   towns: LOCS.map(([n]) => [`Cars for sale in ${n}`, `/cars-for-sale/${slug(n)}/`]),
   hireTowns: LOCS.map(([n]) => [`Car hire in ${n}`, `/car-hire/${slug(n)}/`]),
@@ -114,6 +129,19 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
         <section class="block"><h2>Browse by budget</h2>${linkList(budgetLinks.filter(([, u]) => u !== path))}</section>${sellBand()}`,
       faq, priority: 0.8 });
   }
+  // more price ranges from the keyword research
+  for (const [a, b] of KW_RANGES) {
+    const path = rangePath(a, b); const t = tierOf(b); const lo = kesShort(a); const hi = kesShort(b);
+    const samples = byPop(cars.filter((c) => c.priceFrom * 1e6 <= b)).slice(0, 8);
+    page({ path, crumbsArr: [['Home', '/'], ['Cars for sale', '/used-cars/'], [`${lo} to ${hi}`, path]], h1: `Cars for sale from ${lo} to ${hi} in Kenya`,
+      title: `Cars for Sale ${lo} to ${hi.replace('million', 'Million')} in Kenya | ${site.name}`,
+      description: `Cars for sale in Kenya priced between ${kesFull(a)} and ${kesFull(b)} from private sellers and dealers in Nairobi and across Kenya, plus the best models in this range.`,
+      intro: `<p>Cars for sale between ${kesFull(a)} and ${kesFull(b)}, listed by private sellers and dealers in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and across Kenya.</p>`,
+      sections: market(`min=${a}&max=${b}&sort=price_asc`, { title: `Cars for sale from ${lo} to ${hi}` })
+        + `<section class="block prose"><h2>Best cars from ${lo} to ${hi}</h2><p>In this range look at ${t.models}. ${t.tip}</p>${BUY_TIPS}</section>`
+        + (samples.length ? `<section class="block"><h2>Sample prices: recent models up to ${hi}</h2>${grid(samples)}</section>` : '')
+        + `<section class="block"><h2>Browse by budget</h2>${linkList(seoLinks.budgets.filter(([, u]) => u !== path))}</section>${sellBand()}` });
+  }
   // cars between 700k and 1m
   {
     const path = '/cars-under/700k-to-1-million/';
@@ -152,6 +180,7 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
       intro: `<p>Buy or sell a car in ${name}, ${about} Every car is listed by a private seller or dealer, and you contact them directly.</p>`,
       sections: market(q, { title: `Cars for sale in ${name} now`, empty: `No cars listed in ${name} yet. Browse all of Kenya or be the first to list one here.` })
         + `<section class="block prose"><h2>Sell your car in ${name}</h2><p>Selling a car in ${name}? List it on ${site.name} with up to 12 photos, set your own price and choose 2 weeks (KSh 450), 1 month (KSh 950) or unlimited until sold (KSh 1,350). Buyers in ${name} and across Kenya WhatsApp or call you directly, with no commission.</p><p><a class="btn btn-primary" href="/sell-your-car/">Sell my car in ${name}</a></p>
+        ${name === 'Nairobi' ? `<h2>Areas and car yards in Nairobi</h2><p>Sellers and dealers list cars from across Nairobi, including ${NAIROBI_AREAS}. Set your area when you search, or ask the seller where the car can be viewed.</p>` : ''}
         <h2>Buying a car in ${name} safely</h2>${BUY_TIPS}</section>
         <section class="block"><h2>Cars for sale in other towns</h2>${linkList(locLinks.filter(([, u]) => u !== path))}</section>`,
       faq });
@@ -172,6 +201,7 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
       intro: `<p>Hire a car in ${name}, ${about} Cars are listed by owners and car hire companies with their price per day, available days and whether they come with a driver.</p>`,
       sections: market(`kind=hire&${q}`, { title: `Cars for hire in ${name} now`, empty: `No cars for hire listed in ${name} yet. See car hire across Kenya, or list your own car for hire.` })
         + `<section class="block prose"><h2>Make money from your car in ${name}</h2><p>Own a car in ${name}? List it for hire with your price per day and available days. Packages: 1 week (KSh 450), 2 weeks (KSh 750) or 1 month (KSh 950). Customers WhatsApp or call you directly.</p><p><a class="btn btn-primary" href="/hire-out-your-car/">List my car for hire in ${name}</a></p>
+        ${name === 'Nairobi' ? `<h2>Car hire across Nairobi</h2><p>Owners and car hire companies deliver and collect across Nairobi, including ${NAIROBI_AREAS}, as well as JKIA, Wilson Airport and the SGR terminus. See also <a href="/car-hire/self-drive/">self drive</a>, <a href="/car-hire/with-driver/">with driver</a>, <a href="/car-hire/airport-transfers/">airport transfers</a> and <a href="/car-hire/prices/">car hire prices</a>.</p>` : ''}
         <h2>Hiring a car safely</h2><ul><li>Meet the owner and inspect the car before paying a deposit.</li><li>Confirm the car is insured for hire and check the logbook or company registration.</li><li>Agree dates, mileage limits, fuel, deposit and return time in a written hire agreement.</li><li>Take photos of the car's condition at pick-up and return.</li></ul></section>
         <section class="block"><h2>Car hire in other towns</h2>${linkList(hireLinks.filter(([, u]) => u !== path))}</section>`,
       faq });

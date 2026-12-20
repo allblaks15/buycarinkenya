@@ -66,7 +66,8 @@
     try {
       const r = await api(`/api/listings?${q}`);
       $('[data-market-grid]', box).innerHTML = r.listings.map(card).join('');
-      count.textContent = r.total ? `${r.total.toLocaleString('en-KE')} car${r.total === 1 ? '' : 's'} for sale right now` : 'No cars listed here yet.';
+      const hireBox = q.get('kind') === 'hire';
+      count.textContent = r.total ? `${r.total.toLocaleString('en-KE')} car${r.total === 1 ? '' : 's'} ${hireBox ? 'for hire' : 'for sale'} right now` : 'No cars listed here yet.';
       $('[data-mb-empty]', box).hidden = r.total > 0;
     } catch { count.textContent = ''; $('[data-mb-empty]', box).hidden = false; }
   });

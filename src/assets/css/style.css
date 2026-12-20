@@ -78,6 +78,16 @@ nav.main a:hover, nav.main a[aria-current="page"] { color: var(--ink); backgroun
 .drawer-panel a:not(.btn):hover { background: #efece5; }
 .drawer-panel .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 10px 4px; font-weight: 700; }
 .drawer-close { align-self: flex-end; }
+/* Mobile menu: expandable sections */
+.drawer-group { border-bottom: 1px solid var(--line); }
+.drawer-group > summary { list-style: none; cursor: pointer; padding: 12px 10px; font-weight: 700; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+.drawer-group > summary::-webkit-details-marker { display: none; }
+.drawer-group > summary::after { content: '+'; font-size: 1.3rem; font-weight: 500; color: var(--muted); line-height: 1; }
+.drawer-group[open] > summary::after { content: '–'; }
+.drawer-group > summary:hover { background: #efece5; }
+.drawer-panel .drawer-group a:not(.btn) { padding: 8px 10px 8px 18px; font-weight: 500; font-size: .95rem; }
+.drawer-panel .drawer-group a.drawer-all { font-weight: 700; color: var(--accent-ink); }
+.drawer-group .label { margin-left: 18px; }
 @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } }
 
 /* ---------- Mobile action bar ---------- */
@@ -116,6 +126,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: n
 .grid-2 { display: grid; gap: 14px; }
 .hint { font-size: .8rem; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+ul.chips, ul.link-chips { list-style: none; padding: 0; margin: 0; }
+ul.chips > li::marker { content: none; }
+.spec-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.spec-table th, .spec-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: 0; }
+.spec-table th { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.spec-table thead th { background: #f4f1ea; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.prose .spec-table-wrap { margin: 0 0 1em; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); text-decoration: none; font-weight: 600; font-size: .9rem; cursor: pointer; user-select: none; }
 .chip:hover { border-color: var(--ink); }
 .chip input { position: absolute; opacity: 0; width: 0; height: 0; min-height: 0; }
@@ -345,7 +363,17 @@ footer.site a:hover { text-decoration: underline; }
 
 /* ============ Desktop ============ */
 @media (min-width: 960px) {
-  nav.main { display: flex; gap: 2px; }
+  nav.main { display: flex; gap: 2px; align-self: stretch; }
+  header.site .wrap { position: relative; }
+  nav.main .nav-item { display: flex; align-items: center; }
+  nav.main .nav-item > a { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  nav.main .caret { width: 12px; height: 12px; opacity: .6; transition: transform .15s; }
+  nav.main .nav-item:hover .caret, nav.main .nav-item:focus-within .caret { transform: rotate(180deg); }
+  nav.main .mega { display: none; position: absolute; top: 100%; left: 16px; right: 16px; z-index: 50; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px rgba(16, 24, 32, .14); padding: 22px 26px 18px; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px 28px; max-width: 1100px; margin: 0 auto; }
+  nav.main .nav-item:hover > .mega, nav.main .nav-item:focus-within > .mega { display: grid; }
+  nav.main .mega h5 { margin: 0 0 8px; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+  nav.main .mega a { display: block; padding: 6px 8px; margin: 0 -8px; font-weight: 500; font-size: .9rem; color: var(--ink-2); border-radius: 8px; white-space: normal; }
+  nav.main .mega a:hover { color: var(--accent-ink); background: var(--accent-soft); }
   .foot-grid { grid-template-columns: 1.6fr repeat(4, 1fr); gap: 28px; }
   .foot-brand { grid-column: auto; padding-right: 12px; }
   .menu-btn { display: none; }
