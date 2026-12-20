@@ -1,6 +1,25 @@
 /* Buy Car in Kenya – front-end behaviour (no dependencies) */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
+  // ---- Installable web app: service worker + "Download the app" buttons
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  let installEvt = null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const installBtns = () => document.querySelectorAll('[data-install-app]');
+  const installedNote = () => document.querySelectorAll('[data-app-installed]');
+  const showInstalled = () => { installedNote().forEach((n) => { n.hidden = false; }); document.querySelectorAll('button[data-install-app]').forEach((b) => { b.hidden = true; }); };
+  if (standalone) document.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.app-dl').forEach((a) => { a.hidden = true; }); showInstalled(); });
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; document.querySelectorAll('button[data-install-app]').forEach((b) => { b.hidden = false; }); });
+  window.addEventListener('appinstalled', () => { installEvt = null; showInstalled(); });
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-install-app]');
+    if (!b || !installEvt) return; // no prompt available (e.g. iPhone): the link opens /app/ with instructions
+    e.preventDefault();
+    installEvt.prompt();
+    const { outcome } = await installEvt.userChoice.catch(() => ({}));
+    installEvt = null;
+    if (outcome === 'accepted') showInstalled();
+  });
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const EM = window.EM || {};
   let lastFocus = null;

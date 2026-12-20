@@ -145,10 +145,11 @@ ${body}
   <div class="foot-grid">
     <div class="foot-brand"><a class="logo" href="/">${I.logo}<span>${site.name}<small>Buy · Sell · Hire</small></span></a>
       <p>Buy, sell or hire a car in Kenya, all in one place. Browse <a href="/used-cars/">cars for sale</a> from private sellers and dealers, <a href="/car-hire/">hire a car</a> by the day, <a href="/sell-your-car/">sell your car</a> or <a href="/hire-out-your-car/">list your car for hire</a> and earn from it. No commission.</p>
+      <p><a class="btn btn-primary app-dl" href="/app/" data-install-app>📲 Download the app</a></p>
       <p>📞 <a href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a><br>✉️ <a href="mailto:${site.email}">${site.email}</a><br>📍 ${site.address}<br>🕘 ${site.hours}</p></div>
     <div><h4>Car prices in Kenya</h4><ul>${cars.filter((c) => c.popular).slice(0, 8).map((c) => `<li><a href="/cars/${c.slug}/">${c.name}</a></li>`).join('')}</ul></div>
     <div><h4>Browse</h4><ul>${Object.values(BODIES).map((b) => `<li><a href="/body-type/${b.slug}/">${b.plural}</a></li>`).join('')}${Object.values(FUELS).map((f) => `<li><a href="/fuel/${f.slug}/">${f.slug[0].toUpperCase() + f.slug.slice(1)} cars</a></li>`).join('')}</ul></div>
-    <div><h4>Marketplace</h4><ul><li><a href="/used-cars/">Cars for sale</a></li><li><a href="/car-hire/">Car hire</a></li><li><a href="/sell-your-car/">Sell your car</a></li><li><a href="/hire-out-your-car/">Hire out your car</a></li><li><a href="/cars/">Car price guide</a></li><li><a href="/account/">My account</a></li><li><a href="/admin/" rel="nofollow">Staff login</a></li></ul></div>
+    <div><h4>Marketplace</h4><ul><li><a href="/used-cars/">Cars for sale</a></li><li><a href="/car-hire/">Car hire</a></li><li><a href="/sell-your-car/">Sell your car</a></li><li><a href="/hire-out-your-car/">Hire out your car</a></li><li><a href="/cars/">Car price guide</a></li><li><a href="/account/">My account</a></li><li><a href="/app/">Download the app</a></li><li><a href="/admin/" rel="nofollow">Staff login</a></li></ul></div>
     <div><h4>Company</h4><ul><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="/blog/">Blog & guides</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/credits/">Image credits</a></li><li><a href="/sitemap/">Sitemap</a></li></ul></div>
   </div>
   <div class="foot-legal"><span>© ${YEAR} ${site.name}. All rights reserved.</span><span>Price guide figures are indicative. Sellers and car hire owners set their own prices.</span></div>
@@ -451,6 +452,13 @@ simplePage('/about/', `About ${site.name}`, `About ${site.name}: Buy, Sell or Hi
   <p>Our approach is simple: honest listings, the owner's own price and no commission. You deal with the seller or car owner directly.</p>
   <h2>What we do</h2><ul><li>Run a marketplace where private sellers and dealers list cars for sale</li><li>Help car owners and car hire companies earn by listing cars for hire</li><li>Publish a <a href="/cars/">car price guide</a> with sample prices in Kenya</li><li>Check and approve every paid listing before it goes live</li></ul>
   <p><a class="btn btn-primary" href="/used-cars/">Cars for sale</a> <a class="btn btn-ghost" href="/car-hire/">Car hire</a></p>`);
+simplePage('/app/', `Download the ${site.name} app`, `Download the ${site.name} App (Android & iPhone)`, `Install the free ${site.name} app on your Android phone, iPhone or computer: browse cars for sale, car hire and sell your car in one tap.`,
+  `<p>Get ${site.name} on your phone's home screen: open cars for sale, car hire and your listings in one tap, full screen, like any other app. It is free, takes no storage space worth mentioning and updates itself.</p>
+  <p><button class="btn btn-primary" type="button" data-install-app hidden>📲 Install the app</button><span class="note small" data-app-installed hidden>✅ The app is installed. Open it from your home screen.</span></p>
+  <h2>Android (Chrome)</h2><ol><li>Tap <b>Install the app</b> above, then <b>Install</b>.</li><li>No button? Tap the <b>⋮</b> menu at the top right, then <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
+  <h2>iPhone and iPad (Safari)</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+  <h2>Computer (Chrome or Edge)</h2><ol><li>Click <b>Install the app</b> above, or the install icon at the right of the address bar.</li></ol>
+  <p><a class="btn btn-ghost" href="/used-cars/">Cars for sale</a> <a class="btn btn-ghost" href="/car-hire/">Car hire</a></p>`, 0.6);
 simplePage('/contact/', 'Contact us', `Contact ${site.name}: Buy, Sell or Hire a Car`, `Contact ${site.name} on WhatsApp, phone or email about buying, selling or hiring a car in Kenya.`,
   `<p>Whether you want to buy, sell or hire a car, or need help with your listing, the fastest way to reach us is WhatsApp. Our team replies during business hours (${site.hours}).</p>
   <p><a class="btn btn-wa" href="${waLink(`Hi ${site.name}, I have a question.`)}" target="_blank" rel="noopener">${I.wa} WhatsApp ${site.phone}</a></p>
@@ -504,7 +512,22 @@ await writeFile(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?
 // Scraper and AI-training bots add server and database load without bringing buyers; search engines stay allowed
 const blockedBots = ['GPTBot', 'ChatGPT-User', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Bytespider', 'Amazonbot', 'PerplexityBot', 'meta-externalagent', 'Applebot-Extended', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'BLEXBot', 'DataForSeoBot', 'serpstatbot', 'Barkrowler'];
 await writeFile(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /send-order.php\nDisallow: /account/\nDisallow: /admin/\nDisallow: /_shell/\n\n${blockedBots.map((b) => `User-agent: ${b}\nDisallow: /\n`).join('\n')}\nSitemap: ${abs('/sitemap.xml')}\nSitemap: ${abs('/sitemap-listings.xml')}\n`);
-await writeFile(join(OUT, 'site.webmanifest'), JSON.stringify({ name: site.name, short_name: 'Buy Car in Kenya', start_url: '/', display: 'standalone', background_color: '#faf8f4', theme_color: '#0e2a3a', icons: [{ src: '/assets/img/logo.png', sizes: '512x512', type: 'image/png' }] }));
+await writeFile(join(OUT, 'site.webmanifest'), JSON.stringify({
+  id: '/', name: site.name, short_name: 'BuyCar KE', description: 'Buy, sell or hire a car in Kenya: cars for sale, car hire and car prices.',
+  start_url: '/?source=app', scope: '/', display: 'standalone', orientation: 'portrait', background_color: '#faf8f4', theme_color: '#0e2a3a',
+  categories: ['shopping', 'auto', 'business'], lang: 'en-KE',
+  icons: [{ src: '/assets/img/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
+  shortcuts: [
+    { name: 'Cars for sale', url: '/used-cars/', icons: [{ src: '/assets/img/logo.png', sizes: '512x512' }] },
+    { name: 'Car hire', url: '/car-hire/', icons: [{ src: '/assets/img/logo.png', sizes: '512x512' }] },
+    { name: 'Sell your car', url: '/sell-your-car/', icons: [{ src: '/assets/img/logo.png', sizes: '512x512' }] },
+    { name: 'My account', url: '/account/', icons: [{ src: '/assets/img/logo.png', sizes: '512x512' }] },
+  ],
+}));
+// Offline page for the web app (shown by sw.js when there is no connection)
+await writeFile(join(OUT, 'offline.html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e2a3a"><title>You are offline | ${site.name}</title>
+<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf8f4;color:#101820;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}img{width:72px;height:72px}h1{font-size:1.4rem;margin:16px 0 8px}p{color:#5b6670;margin:0 0 20px}button{font:inherit;font-weight:700;background:#c8410b;color:#fff;border:0;border-radius:12px;padding:12px 22px;cursor:pointer}</style></head>
+<body><main><img src="/assets/img/logo.png" alt=""><h1>You are offline</h1><p>Check your internet connection, then try again.</p><button onclick="location.reload()">Try again</button></main></body></html>`);
 await writeFile(join(OUT, 'favicon.svg'), I.logo.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 const php = (await readFile(join(SRC, 'send-order.php'), 'utf8')).replace('{{TO}}', site.email).replace('{{FROM}}', site.mailFrom).replace(/{{NAME}}/g, site.name).replace('{{WA}}', site.whatsapp).replace('{{PHONE}}', site.phone);
 await writeFile(join(OUT, 'send-order.php'), php);
