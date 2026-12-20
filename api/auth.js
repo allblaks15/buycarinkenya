@@ -23,7 +23,8 @@ export const POST = route(async (req) => {
     const [row] = await sql`SELECT sent_at, sends_hour, hour_start FROM otps WHERE email = ${email}`;
     if (row) {
       if (Date.now() - new Date(row.sent_at) < 60e3) return fail(429, 'Please wait a minute before asking for another code.');
-      if (Date.now() - new Date(row.hour_start) < 3600e3 && row.sends_hour >= 5) return fail(429, 'Too many codes requested. Try again in an hour.');
+      // Admins and editors have no hourly cap (they sign in often); everyone else gets 5 codes an hour
+      if (Date.now() - new Date(row.hour_start) < 3600e3 && row.sends_hour >= 5 && !(await roleOf(email))) return fail(429, 'Too many codes requested. Try again in an hour.');
     }
     const code = newCode();
     await sql`INSERT INTO otps (email, code_hash, expires_at, attempts, sent_at, sends_hour, hour_start)
