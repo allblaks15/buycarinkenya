@@ -58,6 +58,16 @@
       "source": "/import-from/",
       "destination": "/cars/",
       "permanent": true
+    },
+    {
+      "source": "/car-hire/nairobi",
+      "destination": "/car-hire/",
+      "permanent": true
+    },
+    {
+      "source": "/car-hire/nairobi/",
+      "destination": "/car-hire/",
+      "permanent": true
     }
   ],
   "rewrites": [

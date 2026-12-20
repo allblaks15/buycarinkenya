@@ -331,4 +331,30 @@
       s.innerHTML = successHtml(r, url, 'Order sent!');
     });
   });
+  // ---- Car hire request: WhatsApp the editors with the customer's details, and email a copy to the admin
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest('[data-hire-form]'); if (!f) return;
+    e.preventDefault();
+    const v = (n) => (f.elements[n] && f.elements[n].value || '').trim();
+    const err = f.querySelector('[data-hire-error]');
+    const missing = !v('place') ? 'pick-up location' : !v('name') ? 'name' : !/^[+\d][\d\s-]{8,}$/.test(v('phone')) ? 'phone number' : '';
+    if (missing) { err.textContent = 'Please add your ' + missing + '.'; err.hidden = false; (f.elements[missing === 'pick-up location' ? 'place' : missing === 'name' ? 'name' : 'phone']).focus(); return; }
+    err.hidden = true;
+    const car = v('car') === 'Any car' ? 'a car' : v('car');
+    const date = v('from') ? new Date(v('from') + 'T00:00').toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    const days = v('days') ? v('days') + ' day' + (v('days') === '1' ? '' : 's') : '';
+    const lines = [f.dataset.msg + car + (days ? ' for ' + days : '') + '?', '',
+      '📍 Pick-up: ' + v('place'),
+      v('destination') ? '🗺️ Going to: ' + v('destination') : null,
+      date ? '📅 From: ' + date : null,
+      days ? '⏱️ Days: ' + days : null,
+      v('budget') !== 'Not sure' ? '💰 Budget: ' + v('budget') : null,
+      !/ or /.test(v('driver')) ? '🚗 Hire type: ' + v('driver') : null,
+      '', '👤 Name: ' + v('name'), '📞 Phone: ' + v('phone'), '🔗 ' + location.href].filter((x) => x !== null);
+    window.open('https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+    const data = {}; for (const el of f.elements) if (el.name) data[el.name] = el.value;
+    data.from = date; data.days = days; data.page = location.href;
+    fetch('/api/hire-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), keepalive: true }).catch(() => {});
+    const btn = f.querySelector('button[type=submit]'); btn.lastChild.textContent = ' Sent. Open WhatsApp again';
+  });
 })();

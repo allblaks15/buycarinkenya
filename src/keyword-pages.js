@@ -1,11 +1,12 @@
 // Topic landing pages built from the keyword research (C:\Users\HomePC\Documents\carhire usedcars.xlsx).
+import { hireRequest } from './hire-request.js';
 // Keywords are grouped by search intent: one page per topic, written for people, with live listings where they help.
 // Exports the pages, the link groups used by the header menu, footer and HTML sitemap.
 
 // ---------------------------------------------------------------- shared text
-const HIRE_SAFE = '<ul><li>Meet the owner or company and inspect the car before paying a deposit.</li><li>Confirm the car is insured for hire, and check the logbook or company registration.</li><li>Agree dates, daily rate, mileage limit, fuel policy, deposit and return time in writing or on WhatsApp.</li><li>Take photos of the car, fuel level and mileage when you collect it and when you return it.</li><li>Pay by M-Pesa or bank transfer to the name on the agreement, never to a third party.</li></ul>';
-const HIRE_DOCS = '<ul><li><b>Driving licence:</b> a valid Kenyan licence, or a foreign licence with an International Driving Permit for visitors.</li><li><b>ID:</b> national ID, or passport for foreigners.</li><li><b>Deposit:</b> most owners ask for a refundable deposit, paid by M-Pesa or bank transfer.</li><li><b>Proof of address or work</b> for long-term hire, and sometimes a guarantor.</li><li>For <b>with-driver</b> hire you only need ID and the booking details.</li></ul>';
-const BUY_SAFE = '<ul><li><b>See the car in person</b> and test drive it on a rough road as well as tarmac.</li><li><b>Check the logbook</b> matches the seller\'s ID, and run an NTSA search on eCitizen for the owner and any caveats.</li><li><b>Get a mechanic to inspect it</b> before you pay, especially the gearbox, suspension and any hybrid battery.</li><li><b>Sign a sale agreement</b> and pay by bank transfer or banker\'s cheque you can verify.</li></ul>';
+export const HIRE_SAFE = '<ul><li>Meet the owner or company and inspect the car before paying a deposit.</li><li>Confirm the car is insured for hire, and check the logbook or company registration.</li><li>Agree dates, daily rate, mileage limit, fuel policy, deposit and return time in writing or on WhatsApp.</li><li>Take photos of the car, fuel level and mileage when you collect it and when you return it.</li><li>Pay by M-Pesa or bank transfer to the name on the agreement, never to a third party.</li></ul>';
+export const HIRE_DOCS = '<ul><li><b>Driving licence:</b> a valid Kenyan licence, or a foreign licence with an International Driving Permit for visitors.</li><li><b>ID:</b> national ID, or passport for foreigners.</li><li><b>Deposit:</b> most owners ask for a refundable deposit, paid by M-Pesa or bank transfer.</li><li><b>Proof of address or work</b> for long-term hire, and sometimes a guarantor.</li><li>For <b>with-driver</b> hire you only need ID and the booking details.</li></ul>';
+export const BUY_SAFE = '<ul><li><b>See the car in person</b> and test drive it on a rough road as well as tarmac.</li><li><b>Check the logbook</b> matches the seller\'s ID, and run an NTSA search on eCitizen for the owner and any caveats.</li><li><b>Get a mechanic to inspect it</b> before you pay, especially the gearbox, suspension and any hybrid battery.</li><li><b>Sign a sale agreement</b> and pay by bank transfer or banker\'s cheque you can verify.</li></ul>';
 
 // Indicative daily rates (KES) by class: owners set their own prices
 const RATES = {
@@ -22,7 +23,7 @@ const RATES = {
 };
 const kes = (n) => 'KES ' + n.toLocaleString('en');
 const rateRow = (k) => `<tr><td>${RATES[k][0]}</td><td>${kes(RATES[k][1])} – ${kes(RATES[k][2])}</td></tr>`;
-const rateTable = (keys = Object.keys(RATES)) => `<div class="spec-table-wrap"><table class="spec-table"><thead><tr><th>Car class</th><th>Typical price per day</th></tr></thead><tbody>${keys.map(rateRow).join('')}</tbody></table></div>
+export const rateTable = (keys = Object.keys(RATES)) => `<div class="spec-table-wrap"><table class="spec-table"><thead><tr><th>Car class</th><th>Typical price per day</th></tr></thead><tbody>${keys.map(rateRow).join('')}</tbody></table></div>
 <p class="small muted">Indicative ranges in Kenya. Each owner sets their own price; weekly and monthly hire is usually cheaper per day. Compare the live prices on each listing.</p>`;
 
 // ---------------------------------------------------------------- car hire topics
@@ -385,10 +386,10 @@ export const kwLinks = {
 export function keywordPages({ layout, add, site, esc, crumbs, faqHtml, faqLd, cars, M, BUILD }) {
   const script = `<script src="/assets/js/market.js?v=${BUILD}" defer></script>`;
   const chips = (items) => `<ul class="chips link-chips">${items.map(([t, u]) => `<li><a class="chip" href="${u}">${esc(t)}</a></li>`).join('')}</ul>`;
-  const market = (query, title, hire) => `
+  const market = (query, title, hire, type = '') => `
 <section class="block" style="padding-top:8px"><div class="section-head"><div><h2>${title}</h2><p data-mb-count>Loading…</p></div><a class="link-arrow" href="/${hire ? 'car-hire' : 'used-cars'}/?${esc(query.replace('kind=hire&', '').replace('kind=hire', ''))}">See all →</a></div>
   <div data-market-block data-query="${esc(query)}" data-limit="12"><div class="car-grid" data-market-grid></div>
-  <div class="empty" data-mb-empty hidden><p class="muted" style="margin:0 0 12px">No cars listed here yet. New cars are added every day.</p>${hire ? '<a class="btn btn-primary" href="/list-car-for-hire/">List your car for hire</a> <a class="btn btn-ghost" href="/car-hire/">All car hire</a>' : '<a class="btn btn-primary" href="/sell-your-car/">Sell your car here</a> <a class="btn btn-ghost" href="/used-cars/">All cars for sale</a>'}</div></div>
+  <div class="empty" data-mb-empty hidden>${hire ? hireRequest({ esc, type, title: 'No cars listed here yet? Request one on WhatsApp' }) + '<a class="btn btn-ghost" href="/car-hire/">All car hire</a> <a class="btn btn-ghost" href="/list-car-for-hire/">List your car for hire</a>' : '<p class="muted" style="margin:0 0 12px">No cars listed here yet. New cars are added every day.</p><a class="btn btn-primary" href="/sell-your-car/">Sell your car here</a> <a class="btn btn-ghost" href="/used-cars/">All cars for sale</a>'}</div></div>
 </section>`;
   const band = (hire) => hire
     ? '<section class="block"><div class="cta-band"><div><h2>Own a car? Earn from it</h2><p>List it for hire from KSh 450 and customers WhatsApp or call you directly.</p></div><div class="btns"><a class="btn btn-light" href="/hire-out-your-car/">Hire out your car</a></div></div></section>'
@@ -422,7 +423,7 @@ ${related ? `<section class="block"><h2>${related[0]}</h2>${chips(related[1])}</
       title: `${c.name} for Hire Nairobi: Daily Rates, Self Drive & With Driver`,
       desc: `Hire a ${c.name} in Nairobi and Kenya, self drive or with a driver. Typical daily rates ${kes(lo)} to ${kes(hi)}; compare owners and WhatsApp to book.`,
       intro: `Hire a ${esc(c.name)} by the day, week or month, self drive or with a driver, from owners and car hire companies in Nairobi and across Kenya.`,
-      listing: market(`kind=hire&make=${encodeURIComponent(c.make)}&model=${encodeURIComponent(c.model)}`, `${esc(c.name)} cars for hire now`, true),
+      listing: market(`kind=hire&make=${encodeURIComponent(c.make)}&model=${encodeURIComponent(c.model)}`, `${esc(c.name)} cars for hire now`, true, c.name),
       body: `<h2>Why hire a ${esc(c.name)}?</h2><p>${esc(c.blurb)} It is a good choice for ${USE[cls]}.</p>
 <div class="spec-table-wrap"><table class="spec-table"><tbody><tr><th>Body</th><td>${esc(c.body)}</td></tr><tr><th>Seats</th><td>${c.seats}</td></tr><tr><th>Fuel</th><td>${esc(c.fuels.join(', '))}</td></tr>${econ ? `<tr><th>Fuel economy</th><td>about ${esc(econ)} (varies by version and driving)</td></tr>` : ''}<tr><th>Typical daily rate</th><td>${kes(lo)} – ${kes(hi)}</td></tr></tbody></table></div>
 <p class="small muted">Rates are indicative for this class of car (${esc(label.split(' (')[0])}) in Kenya. Each owner sets their own price.</p>

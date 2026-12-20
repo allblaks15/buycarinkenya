@@ -103,9 +103,12 @@
         const r = await api(`/api/listings?${q}`);
         if (reset) grid.innerHTML = '';
         grid.insertAdjacentHTML('beforeend', r.listings.map(card).join(''));
-        count.textContent = r.total ? `${r.total.toLocaleString('en-KE')} car${r.total === 1 ? '' : 's'} for sale` : '';
+        count.textContent = r.total ? `${r.total.toLocaleString('en-KE')} car${r.total === 1 ? '' : 's'} ${$('[data-page="browse"]').dataset.kind === 'hire' ? 'for hire' : 'for sale'}` : '';
         empty.hidden = r.total > 0; more.hidden = page >= r.pages;
-      } catch (e) { count.textContent = e.message; }
+      } catch (e) {
+        // On the car hire page, still offer the WhatsApp request form if listings cannot load
+        if ($('[data-page="browse"]').dataset.kind === 'hire' && page === 1) { count.textContent = ''; empty.hidden = false; } else count.textContent = e.message;
+      }
     }
     form.addEventListener('input', (e) => { if (e.target.name === 'make') fillModels(form.model, form.make.value, { any: true }); clearTimeout(timer); timer = setTimeout(() => load(true), e.target.name === 'q' ? 350 : 0); });
     form.addEventListener('submit', (e) => { e.preventDefault(); load(true); });

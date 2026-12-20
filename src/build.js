@@ -8,7 +8,7 @@ import { makeRenderCar } from './render-car.js';
 import { blogPosts, CLUSTERS } from './data/blog/index.js';
 import { marketPages, homeMarket } from './market-pages.js';
 import { seoPages, seoLinks } from './seo-pages.js';
-import { keywordPages, kwLinks } from './keyword-pages.js';
+import { keywordPages, kwLinks, BUY_SAFE } from './keyword-pages.js';
 import { readdir, rename } from 'node:fs/promises';
 
 const SRC = import.meta.dirname;
@@ -89,7 +89,7 @@ const bodyIcon = (b) => `<svg viewBox="0 0 64 30" fill="none" stroke="currentCol
 const sitemap = [];
 // Main menu: each item opens a panel of grouped links (desktop) or an expandable section (mobile drawer)
 const pick = (list, ...urls) => urls.map((u) => list.find(([, x]) => x === u)).filter(Boolean);
-const hireTown = (n) => [n, `/car-hire/${slugify(n)}/`]; const saleTown = (n) => [n, `/cars-for-sale/${slugify(n)}/`];
+const hireTown = (n) => [n, n === 'Nairobi' ? '/car-hire/' : `/car-hire/${slugify(n)}/`]; const saleTown = (n) => [n, `/cars-for-sale/${slugify(n)}/`];
 const MENU = [
   ['Cars for Sale', '/used-cars/', [
     ['By type', [['SUVs', '/used-cars/type/suv/'], ['Pickups', '/used-cars/type/pickup/'], ['Saloon cars', '/used-cars/type/saloon/'], ['Station wagons', '/used-cars/type/station-wagon/'], ['Hybrid cars', '/used-cars/type/hybrid/'], ['7 seater cars', '/used-cars/type/7-seater/'], ['Luxury cars', '/used-cars/type/luxury/'], ['Commercial vehicles', '/used-cars/type/commercial/'], ['Trucks & lorries', '/used-cars/type/trucks-lorries/'], ['Matatus & buses', '/used-cars/type/matatus-buses/']]],
@@ -260,18 +260,57 @@ const add = (path, html) => pages.push({ path, html });
   const popular = cars.filter((c) => c.popular);
   const bodyCounts = Object.keys(BODIES).map((b) => [b, cars.filter((c) => c.body === b).length]);
   const heroImg = mainImg('toyota-land-cruiser-prado');
-  const homeFaq = [[`How do I buy a car in Kenya with ${site.name}?`, `Browse <a href="/used-cars/">cars for sale</a> from private sellers and dealers across Kenya, open any car to see photos, mileage, accident history and price, then WhatsApp or call the seller directly.`],
+  const homeUpdated = new Date().toISOString().slice(0, 10);
+  const homeUpdatedText = new Date(homeUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const priceRows = ['nissan-note', 'mazda-demio', 'toyota-vitz', 'honda-fit', 'toyota-aqua', 'toyota-probox', 'toyota-corolla-axio', 'toyota-corolla-fielder', 'toyota-premio', 'honda-vezel', 'nissan-x-trail', 'toyota-noah', 'mazda-cx-5', 'toyota-hilux', 'subaru-forester', 'toyota-rav4', 'toyota-harrier', 'toyota-land-cruiser-prado'].map((sl) => cars.find((c) => c.slug === sl)).filter(Boolean).map((c) => `<tr><td><a href="/used-cars/${c.slug}/">${esc(c.name)}</a></td><td>${esc(c.body)}</td><td>${M(c.priceFrom)}</td></tr>`).join('');
+  const townChips = `<ul class="chips link-chips">${seoLinks.towns.slice(0, 12).map(([t, u]) => `<li><a class="chip" href="${u}">${esc(t.replace('Cars for sale in ', ''))}</a></li>`).join('')}</ul>`;
+  const homeArticle = `
+<p>Want to <b>buy a car in Kenya</b>? ${site.name} lists <b>cars for sale in Kenya</b> from private sellers and dealers in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and every county. Each listing shows the photos, year, mileage, accident history, location and asking price, and you WhatsApp or call the seller directly. There are no brokers between you and the seller and no commission on the sale.</p>
+<h3>How to buy a car in Kenya on ${site.name}</h3>
+<ol><li><b>Search.</b> Filter <a href="/used-cars/">cars for sale</a> by make, model, body type, budget, year, fuel, transmission and county.</li>
+<li><b>Compare.</b> Open a few cars and compare price, mileage and condition. Our <a href="/cars/">car price guide</a> shows what recent units usually cost.</li>
+<li><b>Contact the seller.</b> Tap WhatsApp or Call. The message already names the car, so you can go straight to questions and viewing.</li>
+<li><b>Inspect and verify.</b> See the car, test drive it, have a mechanic check it and run an NTSA logbook search on eCitizen.</li>
+<li><b>Pay and transfer.</b> Sign a sale agreement, pay by bank transfer or banker's cheque, and transfer the logbook on NTSA. See <a href="/sell-your-car/ntsa-logbook-transfer/">NTSA logbook transfer</a>.</li></ol>
+<h3>Car prices in Kenya: popular cars for sale</h3>
+<p>Sample prices for recent units of the cars Kenyans buy most. Older years and higher mileage cost less; open a car to see cars for sale now.</p>
+<div class="spec-table-wrap"><table class="spec-table"><thead><tr><th>Car</th><th>Body</th><th>Recent units from</th></tr></thead><tbody>${priceRows}</tbody></table></div>
+<p class="small muted">Indicative prices in Kenya. Sellers set their own prices; see the full <a href="/cars/">car price guide</a>.</p>
+<h3>Locally used vs foreign used (ex-Japan) cars</h3>
+<p><b>Locally used</b> cars have already been registered and driven in Kenya. They usually cost less, you can see the car before you pay and you drive it away the same day, but check the service history and mileage carefully. <b>Foreign used</b> cars, mostly ex-Japan and sometimes from the UK, UAE or Thailand, are fresh imports with low mileage, cleared through KRA and sold by dealers. Kenya only allows imported cars under 8 years old from the year of first registration. See <a href="/used-cars/type/locally-used/">locally used cars</a> and <a href="/used-cars/type/foreign-used/">foreign used cars for sale</a>.</p>
+<h3>Cars for sale in Kenya by budget</h3>
+<ul><li><b>Under KES 500,000:</b> older Toyota Vitz, Nissan March, Mazda Demio and Toyota Probox. See <a href="/cars-under/500k/">cars under 500k</a>.</li>
+<li><b>KES 500,000 to 1 million:</b> Vitz, Demio, Honda Fit, Axio, Fielder, Nissan Note and Wingroad. See <a href="/cars-under/1-million/">cars under 1 million</a>.</li>
+<li><b>KES 1 to 2 million:</b> newer Axio, Premio, Allion, Mazda Axela, Nissan X-Trail, Honda Vezel and Toyota Sienta. See <a href="/cars-under/2-million/">cars under 2 million</a>.</li>
+<li><b>KES 2 to 3.5 million:</b> Harrier, RAV4, Mazda CX-5, Subaru Forester and Outback, Toyota Noah and Voxy.</li>
+<li><b>Over KES 4 million:</b> Prado, Land Cruiser, Range Rover, Mercedes-Benz, BMW and Lexus. See <a href="/used-cars/type/luxury/">luxury cars for sale</a>.</li></ul>
+<h3>The best cars to buy in Kenya</h3>
+<p>Toyota is the most popular make in Kenya because spare parts are cheap and every mechanic knows the cars. The Vitz, Axio, Fielder, Premio, Probox and Harrier are easy to sell again later. Mazda, Nissan, Honda and Subaru are good value, and hybrids such as the Aqua, Prius and Note e-Power save fuel in Nairobi traffic. For upcountry roads choose an SUV with good ground clearance. Read <a href="/used-cars/best-cars-for-kenya/">best cars for Kenya</a> and <a href="/used-cars/car-comparisons-kenya/">car comparisons</a>.</p>
+<h3>Where to buy a car in Kenya</h3>
+<p>Most cars for sale are in Nairobi, from car yards on Ngong Road, Mombasa Road, Kiambu Road and Jamhuri, and from owners across the city. There are also many cars for sale in <a href="/cars-for-sale/mombasa/">Mombasa</a>, <a href="/cars-for-sale/nakuru/">Nakuru</a>, <a href="/cars-for-sale/kisumu/">Kisumu</a>, <a href="/cars-for-sale/eldoret/">Eldoret</a> and <a href="/cars-for-sale/thika/">Thika</a>. Buy from a <a href="/used-cars/type/direct-owner/">direct owner</a> for a lower price, or from a <a href="/used-cars/type/dealers/">dealer</a> for more choice and help with financing.</p>
+<h3>Paying for a car: cash, bank loan or financing</h3>
+<p>You can pay cash, take a <a href="/used-cars/bank-car-loans-kenya/">bank car loan</a> (usually a 10 to 30% deposit), use <a href="/used-cars/logbook-loans-kenya/">logbook financing</a>, or buy on <a href="/used-cars/lipa-pole-pole-cars-kenya/">lipa pole pole</a> from some dealers. Compare the total cost, not just the deposit. See <a href="/used-cars/car-financing-kenya/">car financing in Kenya</a>.</p>
+<h3>Buying a car in Kenya safely</h3>
+${BUY_SAFE}
+<p>Never send a deposit for a car you have not seen, and be careful with prices far below the market. Get the car <a href="/used-cars/car-inspection-kenya/">inspected</a>, and add <a href="/used-cars/car-insurance-kenya/">insurance</a> before you drive it away. Our full <a href="/used-cars/buying-guide/">used car buying guide</a> has a checklist.</p>
+<h3>Selling or hiring?</h3>
+<p>Selling a car in Kenya? <a href="/sell-your-car/">List it from KSh 450</a>, set your own price and get calls from buyers. Need a car for a few days instead? See <a href="/car-hire/">car hire in Nairobi and Kenya</a>.</p>`;
+  const homeRead = Math.max(1, Math.round(homeArticle.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 220));
+  const homeFaq = [['Where can I buy a car in Kenya?', `On ${site.name} you can buy cars from private sellers and dealers across Kenya, with most cars for sale in Nairobi, Mombasa, Nakuru, Kisumu and Eldoret. Browse <a href="/used-cars/">cars for sale in Kenya</a>, filter by budget and town, then WhatsApp the seller.`],
+    ['How much is a used car in Kenya?', 'Small cars such as the Vitz, Demio and Fit start from about KES 500,000 for older units, saloons such as the Axio and Premio from about KES 1 million, and SUVs such as the X-Trail, CX-5 and Harrier from about KES 2 million for older units. Recent units cost more. See the <a href="/cars/">car price guide</a> and <a href="/cars-under/1-million/">cars under 1 million</a>.'],
+    ['What is the best car to buy in Kenya?', 'Toyota models such as the Vitz, Axio, Fielder, Premio and Harrier are the easiest to maintain and resell. Mazda, Nissan, Honda and Subaru are good value. See <a href="/used-cars/best-cars-for-kenya/">best cars for Kenya</a>.'],
+    [`How do I buy a car in Kenya with ${site.name}?`, `Browse <a href="/used-cars/">cars for sale</a> from private sellers and dealers across Kenya, open any car to see photos, mileage, accident history and price, then WhatsApp or call the seller directly.`],
     [`Can I sell my car on ${site.name}?`, `Yes. Add your car with photos and your own price, choose a package (2 weeks KSh 450, 1 month KSh 950 or unlimited until sold KSh 1,350) and pay by M-Pesa. Buyers WhatsApp or call you directly. There are no brokers and no commission. <a href="/sell-your-car/">Sell your car</a>.`],
     [`Can I hire a car on ${site.name}?`, `Yes. <a href="/car-hire/">Car hire</a> lists cars from owners and car hire companies with prices per day, available days and self-drive or with-driver options. Tap WhatsApp to hire.`],
     [`Can I make money from my car?`, `Yes. <a href="/hire-out-your-car/">List your car for hire</a> from KSh 450 with your price per day and available days, and customers contact you directly.`],
     ...generalFaq];
   const body = `
 <section class="hero">
-  <img class="hero-img" src="${heroImg}" alt="Buy Car in Kenya: buy, sell or hire a car in Kenya" title="Buy Car in Kenya – buy, sell or hire a car" width="1200" height="800" fetchpriority="high">
+  <img class="hero-img" src="${heroImg}" alt="Buy cars in Kenya: Toyota Land Cruiser Prado for sale in Kenya" title="Buy cars in Kenya: cars for sale in Kenya" width="1200" height="800" fetchpriority="high">
   <div class="wrap">
     <span class="eyebrow">Buy · Sell · Hire</span>
-    <h1>Buy Car in Kenya: buy, sell or hire a car</h1>
-    <p class="lede">Kenya's car marketplace: browse cars for sale from private sellers and dealers, hire a car by the day from owners and car hire companies, or list your own car for sale or hire and get contacted directly.</p>
+    <h1>Buy Cars in Kenya: Cars for Sale from Owners &amp; Dealers</h1>
+    <p class="lede">Browse cars for sale in Kenya from private sellers and dealers in Nairobi, Mombasa and every county. Locally used and ex-Japan cars with photos, mileage and prices: WhatsApp the seller directly. You can also sell your car or hire one by the day.</p>
     <div class="hero-actions"><a class="btn btn-light" href="/used-cars/">Buy a car</a><a class="btn btn-primary" href="/sell-your-car/">Sell your car</a><a class="btn btn-ghost-light" href="/car-hire/">Hire a car</a></div>
     <form class="search-card" action="/used-cars/" method="get" role="search">
       <div class="search-row">
@@ -287,7 +326,7 @@ const add = (path, html) => pages.push({ path, html });
   </div>
 </section>
 
-${homeMarket({ I })}
+${homeMarket({ I, esc })}
 
 <section class="block"><div class="wrap">
   <div class="section-head"><div><h2>Cars for sale by body type</h2><p>From fuel-saving hatchbacks to 4x4 SUVs and double cabs.</p></div></div>
@@ -316,14 +355,19 @@ ${homeMarket({ I })}
   ${postGrid(posts.filter((p) => !/import|landed/i.test(p.excerpt + p.tag + p.title)).slice(0, 3))}
 </div></section>
 
-<section class="block"><div class="wrap"><div class="prose">
-  <h2>Buy, sell or hire a car in Kenya</h2>
-  <p><strong>Buy Car in Kenya</strong> is a car marketplace for Kenya. Private sellers and dealers list cars for sale, and car owners and car hire companies list cars for hire. Buyers <a href="/used-cars/">browse cars for sale</a> and people who need a car <a href="/car-hire/">hire one by the day</a>.</p>
-  <p><b>Buying locally?</b> Every car for sale is listed by a private seller or dealer with photos, mileage, accident history and the asking price, and you WhatsApp or call the seller directly. <b>Selling?</b> List your car from KSh 450, set your own price and get calls from buyers across Kenya.</p>
-  <p><b>Own a car?</b> <a href="/hire-out-your-car/">List it for hire</a> from KSh 450 with your price per day and available days, and earn when you are not using it.</p>
-  <p>Not sure what a car should cost? Our <a href="/cars/">car price guide</a> shows sample prices in Kenya for recent units of popular models, with specs and versions.</p>
-  <p>Whether you want to buy a fuel-saving hatchback in Nairobi, hire a family SUV in Mombasa or sell a double cab in Nakuru, Eldoret or Kisumu, everything is in one place and you deal with the owner directly.</p>
-</div></div></section>
+<section class="block"><div class="wrap">
+  <header class="page-head post-head" style="padding-top:0"><span class="eyebrow">Buyer's guide</span><h2 style="font-size:clamp(1.5rem,3.6vw,2.1rem);margin:0">Buy cars in Kenya: a guide to cars for sale in Kenya</h2>
+  <p class="post-meta">By the ${site.name} team · Updated <time datetime="${homeUpdated}">${homeUpdatedText}</time> · ${homeRead} min read</p></header>
+  <div class="two-col post-layout">
+    <article class="prose post-body">${homeArticle}</article>
+    <aside class="post-aside">
+      <div class="order-box"><h3 style="margin:0">Find a car</h3><p class="muted small" style="margin:0">Cars for sale in Kenya from private sellers and dealers.</p>
+        <a class="btn btn-primary btn-block" href="/used-cars/">All cars for sale</a><a class="btn btn-ghost btn-block" href="/used-cars/type/locally-used/">Locally used cars</a><a class="btn btn-ghost btn-block" href="/used-cars/type/foreign-used/">Ex-Japan (foreign used)</a><a class="btn btn-ghost btn-block" href="/cars-under/1-million/">Cars under 1 million</a></div>
+      <div class="order-box"><h3 style="margin:0">Selling a car?</h3><p class="muted small" style="margin:0">List it from KSh 450. Buyers WhatsApp or call you directly, no commission.</p><a class="btn btn-primary btn-block" href="/sell-your-car/">Sell your car</a></div>
+      <div class="order-box"><h3 style="margin:0">Cars for sale by town</h3>${townChips}</div>
+    </aside>
+  </div>
+</div></section>
 
 ${ctaBand()}
 
@@ -340,7 +384,7 @@ ${ctaBand()}
   ${faqHtml(homeFaq)}
 </div></section>
 <script src="/assets/js/market.js?v=${BUILD}" defer></script>`;
-  add('/', layout({ path: '/', title: `${site.name} | Buy, Sell & Hire Cars in Kenya`, description: `${site.name} is Kenya's car marketplace: cars for sale from private sellers and dealers, car hire by the day, and a car price guide.`, body, priority: 1.0, preload: heroImg,
+  add('/', layout({ path: '/', title: `Buy Cars in Kenya: Cars for Sale in Kenya | ${site.name}`, description: 'Buy cars in Kenya from private sellers and dealers. Cars for sale in Kenya: Toyota, Mazda, Subaru, Nissan and more in Nairobi, Mombasa and beyond. WhatsApp the seller.', body, priority: 1.0, preload: heroImg,
     jsonld: [faqLd(homeFaq), { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, alternateName: ['BuyCarInKenya', 'buycarinkenya.co.ke'], description: `Buy, sell or hire a car in Kenya: cars for sale from private sellers and dealers, and cars for hire from owners and car hire companies.`, inLanguage: 'en-KE', url: site.url, potentialAction: { '@type': 'SearchAction', target: abs('/cars/?q={search_term_string}'), 'query-input': 'required name=search_term_string' } }] }));
 }
 
@@ -520,7 +564,7 @@ simplePage('/privacy/', 'Privacy policy', `Privacy Policy | ${site.name}`, `How 
 }
 add('/404.html', layout({ path: '/404.html', noindex: true, title: `Page not found | ${site.name}`, description: 'Page not found.', body: `<div class="wrap" style="padding:64px 16px;text-align:center"><h1>We couldn't find that page</h1><p class="muted">The car may have been sold or the listing ended. Browse cars for sale or car hire.</p><p><a class="btn btn-primary" href="/used-cars/">Cars for sale</a> <a class="btn btn-ghost" href="/car-hire/">Car hire</a></p></div>` }));
 
-marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, MAKES, BODIES, FUELS, YEAR, BUILD, cars });
+marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, MAKES, BODIES, FUELS, YEAR, BUILD, cars, mainImg });
 seoPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, grid, cars, BODIES, M, slugify, BUILD });
 keywordPages({ layout, add, site, esc, crumbs, faqHtml, faqLd, cars, M, BUILD });
 

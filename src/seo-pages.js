@@ -1,5 +1,6 @@
 // Search landing pages for the marketplace: budgets, car types, locations, "<model> for sale in Kenya" and buyer/seller guides.
 import { KW_TYPES, KW_RANGES } from './keyword-pages.js';
+import { hireRequest } from './hire-request.js';
 // Each page shows live listings (filled by market.js from /api/listings) plus catalogue data and advice specific to that page.
 
 const kesShort = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)} million` : `${n / 1000}k`);
@@ -77,20 +78,25 @@ const LOCS = [
   ['Syokimau', 'town=Syokimau', 'Machakos', 'Syokimau, Katani and Mlolongo near JKIA and the Nairobi SGR terminus.'],
 ];
 // Neighbourhoods and car yard roads shown on the Nairobi pages
-const NAIROBI_AREAS = 'Westlands, Kilimani, Kileleshwa, Lavington, Parklands, Gigiri, Runda, Muthaiga, Karen, Lang\'ata, Nairobi CBD, Upper Hill, South B, South C, Embakasi, Donholm, Utawala, Kasarani, Roysambu, Kahawa, Githurai, Ruaka and along Ngong Road, Kiambu Road, Mombasa Road, Thika Road and Jamhuri';
+export const NAIROBI_AREAS = 'Westlands, Kilimani, Kileleshwa, Lavington, Parklands, Gigiri, Runda, Muthaiga, Karen, Lang\'ata, Nairobi CBD, Upper Hill, South B, South C, Embakasi, Donholm, Utawala, Kasarani, Roysambu, Kahawa, Githurai, Ruaka and along Ngong Road, Kiambu Road, Mombasa Road, Thika Road and Jamhuri';
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Link lists used by the home page, Cars for Sale and the HTML sitemap
 export const seoLinks = {
   budgets: [...BUDGETS.map((n) => [`Cars under ${kesShort(n)}`, `/cars-under/${budgetSlug(n)}/`]), ['Cars 700k to 1 million', '/cars-under/700k-to-1-million/'], ...KW_RANGES.map(([a, b]) => [`Cars ${kesShort(a)} to ${kesShort(b)}`, rangePath(a, b)])],
   types: TYPES.map((t) => [t.h1.replace(' for sale in Kenya', ''), `/used-cars/type/${t.slug}/`]),
   towns: LOCS.map(([n]) => [`Cars for sale in ${n}`, `/cars-for-sale/${slug(n)}/`]),
-  hireTowns: LOCS.map(([n]) => [`Car hire in ${n}`, `/car-hire/${slug(n)}/`]),
+  // Nairobi car hire lives on /car-hire/ itself (the main car hire page targets 'car hire Nairobi')
+  hireTowns: LOCS.map(([n]) => [`Car hire in ${n}`, n === 'Nairobi' ? '/car-hire/' : `/car-hire/${slug(n)}/`]),
   guides: [['How to sell a car in Kenya', '/sell-your-car/how-to-sell-a-car-in-kenya/'], ['Car valuation: how much is my car worth?', '/sell-your-car/car-valuation-kenya/'], ['How to buy a used car in Kenya', '/used-cars/buying-guide/'], ['Car financing in Kenya', '/used-cars/car-financing-kenya/']],
 };
 
 export function seoPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, grid, cars, BODIES, M, slugify, BUILD }) {
   const script = `<script src="/assets/js/market.js?v=${BUILD}" defer></script>`;
-  const market = (query, { title, empty = 'No cars listed here yet. New cars are added every day.', limit = 12 } = {}) => `
+  const market = (query, { title, empty = 'No cars listed here yet. New cars are added every day.', limit = 12, hireTown = '' } = {}) => hireTown ? `
+<section class="block" style="padding-top:8px"><div class="section-head"><div><h2>${title}</h2><p data-mb-count>Loading cars for hire…</p></div><a class="link-arrow" href="/car-hire/?${esc(query.replace('kind=hire&', ''))}">See all →</a></div>
+  <div data-market-block data-query="${esc(query)}" data-limit="${limit}"><div class="car-grid" data-market-grid></div>
+  <div class="empty" data-mb-empty hidden>${hireRequest({ esc, town: hireTown, title: `Need a car in ${hireTown}? Request one on WhatsApp` })}<a class="btn btn-ghost" href="/car-hire/">All car hire</a> <a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div></div>
+</section>` : `
 <section class="block" style="padding-top:8px"><div class="section-head"><div><h2>${title}</h2><p data-mb-count>Loading cars for sale…</p></div><a class="link-arrow" href="/used-cars/?${esc(query)}">See all →</a></div>
   <div data-market-block data-query="${esc(query)}" data-limit="${limit}"><div class="car-grid" data-market-grid></div>
   <div class="empty" data-mb-empty hidden><p class="muted" style="margin:0 0 12px">${empty}</p><a class="btn btn-primary" href="/sell-your-car/">Sell your car here</a> <a class="btn btn-ghost" href="/used-cars/">All cars for sale</a></div></div>
@@ -172,7 +178,7 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
     const faq = [
       [`Where can I buy a car in ${name}?`, `Browse cars for sale in ${name} on ${site.name} from private sellers and dealers, then WhatsApp or call the seller and arrange to view the car locally.`],
       [`How do I sell my car in ${name}?`, `Add your car on ${site.name} with photos and your price, choose ${county === name ? name : `${name} (${county} County)`} as the location and pick a package from KSh 450. Buyers in ${name} and across Kenya contact you directly.`],
-      [`Can I hire a car in ${name}?`, `Yes. See <a href="/car-hire/${slugify(name)}/">car hire in ${name}</a> for cars from owners and car hire companies, with prices per day and available days.`],
+      [`Can I hire a car in ${name}?`, `Yes. See <a href="${name === 'Nairobi' ? '/car-hire/' : `/car-hire/${slugify(name)}/`}">car hire in ${name}</a> for cars from owners and car hire companies, with prices per day and available days.`],
     ];
     page({ path, crumbsArr: [['Home', '/'], ['Cars for sale', '/used-cars/'], [name, path]], h1: `Cars for sale in ${name}`,
       title: `Cars for Sale in ${name}: Buy & Sell Cars | ${site.name}`,
@@ -189,6 +195,7 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
   // ---------------------------------------------------------------- car hire by town
   const hireLinks = seoLinks.hireTowns;
   for (const [name, q, county, about] of LOCS) {
+    if (name === 'Nairobi') continue; // see /car-hire/ (Nairobi is 301-redirected there)
     const path = `/car-hire/${slugify(name)}/`;
     const faq = [
       [`How much is car hire in ${name}?`, `Owners set their own daily rates. Compare prices per day for cars for hire in ${name} above; small cars usually cost less per day than SUVs, vans and cars with a driver.`],
@@ -199,7 +206,7 @@ ${faq.length ? `<section class="block"><h2>${esc(h1)}: FAQs</h2>${faqHtml(faq)}<
       title: `Car Hire in ${name}: Self-Drive & With Driver | ${site.name}`,
       description: `Car hire in ${name} from owners and car hire companies. Compare prices per day and available days, then WhatsApp the owner to book.`,
       intro: `<p>Hire a car in ${name}, ${about} Cars are listed by owners and car hire companies with their price per day, available days and whether they come with a driver.</p>`,
-      sections: market(`kind=hire&${q}`, { title: `Cars for hire in ${name} now`, empty: `No cars for hire listed in ${name} yet. See car hire across Kenya, or list your own car for hire.` })
+      sections: market(`kind=hire&${q}`, { title: `Cars for hire in ${name} now`, hireTown: name })
         + `<section class="block prose"><h2>Make money from your car in ${name}</h2><p>Own a car in ${name}? List it for hire with your price per day and available days. Packages: 1 week (KSh 450), 2 weeks (KSh 750) or 1 month (KSh 950). Customers WhatsApp or call you directly.</p><p><a class="btn btn-primary" href="/hire-out-your-car/">List my car for hire in ${name}</a></p>
         ${name === 'Nairobi' ? `<h2>Car hire across Nairobi</h2><p>Owners and car hire companies deliver and collect across Nairobi, including ${NAIROBI_AREAS}, as well as JKIA, Wilson Airport and the SGR terminus. See also <a href="/car-hire/self-drive/">self drive</a>, <a href="/car-hire/with-driver/">with driver</a>, <a href="/car-hire/airport-transfers/">airport transfers</a> and <a href="/car-hire/prices/">car hire prices</a>.</p>` : ''}
         <h2>Hiring a car safely</h2><ul><li>Meet the owner and inspect the car before paying a deposit.</li><li>Confirm the car is insured for hire and check the logbook or company registration.</li><li>Agree dates, mileage limits, fuel, deposit and return time in a written hire agreement.</li><li>Take photos of the car's condition at pick-up and return.</li></ul></section>

@@ -1,4 +1,6 @@
-import { seoLinks } from './seo-pages.js';
+import { seoLinks, NAIROBI_AREAS } from './seo-pages.js';
+import { kwLinks, rateTable, HIRE_SAFE, HIRE_DOCS } from './keyword-pages.js';
+import { hireRequest } from './hire-request.js';
 // Marketplace pages: owners sell their own cars. Data comes from /api/* at runtime (see api/).
 export const PAYMENT = { paybill: '880100', account: '747328' };
 // Keep in sync with PACKAGES in api/_lib.js
@@ -108,7 +110,7 @@ const EXTRA_MODELS = {
   Tesla: ['Model S', 'Model X'],
 };
 
-export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, MAKES, BODIES, FUELS, YEAR, BUILD, cars }) {
+export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, MAKES, BODIES, FUELS, YEAR, BUILD, cars, mainImg }) {
   const makes = [...new Set([...MAKES, ...EXTRA_MAKES])].sort();
   // Make -> sorted model list for the model dropdowns (catalogue models + EXTRA_MODELS)
   const models = Object.fromEntries(makes.map((m) => [m, [...new Set([...cars.filter((c) => c.make === m).map((c) => c.model), ...(EXTRA_MODELS[m] || [])])].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))]));
@@ -233,15 +235,74 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
     add(path, layout({ path, title: `Cars for Sale in Kenya: Sellers & Dealers | ${site.name}`, description: 'Browse cars for sale in Kenya from private sellers and dealers in Nairobi, Mombasa, Nakuru and beyond. See photos and prices, then WhatsApp the seller.', body, priority: 0.9, jsonld: [cr.ld] }));
   }
 
-  // ---------------------------------------------------------------- Car hire (browse)
+  // ---------------------------------------------------------------- Car hire (browse + Nairobi car hire guide in the blog layout)
+  // Targets "car hire Nairobi" and "cars for hire in Nairobi Kenya". /car-hire/nairobi/ redirects here (vercel.json).
   {
     const path = '/car-hire/';
     const cr = crumbs([['Home', '/'], ['Car hire', path]]);
     const rates = [[0, 2500, 'Under KES 2,500/day'], [0, 4000, 'Under KES 4,000/day'], [0, 6000, 'Under KES 6,000/day'], [0, 10000, 'Under KES 10,000/day'], [10000, 0, 'KES 10,000+/day']];
+    const updated = new Date().toISOString().slice(0, 10);
+    const updatedText = new Date(updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const hero = mainImg('toyota-land-cruiser-prado');
+    const chipList = (items) => `<ul class="chips link-chips">${items.map(([t, u]) => `<li><a class="chip" href="${u}">${esc(t)}</a></li>`).join('')}</ul>`;
+    const faq = [
+      ['How much is car hire in Nairobi per day?', 'Car hire in Nairobi starts from about KES 2,500 a day for a small car such as a Toyota Vitz or Mazda Demio. A saloon such as an Axio or Premio is about KES 3,500 to 5,500, a compact SUV such as a Harrier or X-Trail KES 6,000 to 10,000, and a Prado KES 10,000 to 16,000. Weekly and monthly hire costs less per day.'],
+      ['What do I need to hire a car in Nairobi?', 'A valid driving licence and your national ID. Visitors need a passport, their home licence and an International Driving Permit. Most owners also ask for a refundable deposit, paid by M-Pesa or bank transfer. For hire with a driver you only need ID.'],
+      ['Can I hire a car in Nairobi without a driver?', 'Yes. Most cars for hire in Nairobi are offered for self drive. Filter by "Self-drive" above, or see our <a href="/car-hire/self-drive/">self drive car hire</a> page.'],
+      ['Can I hire a car with a driver in Nairobi?', 'Yes. Many owners and car hire companies offer a car with a driver for airport transfers, weddings, corporate trips and safaris. The driver usually adds a daily fee. See <a href="/car-hire/with-driver/">car hire with driver</a>.'],
+      ['Can I pick up a hire car at JKIA?', 'Yes. Many owners deliver to JKIA, Wilson Airport and the SGR terminus in Syokimau, and collect the car there when you leave. Agree the delivery fee and your flight time when you book.'],
+      ['Is there a minimum age to hire a car in Kenya?', 'Most owners ask self drive customers to be at least 23 to 25 years old and to have held a licence for two years or more. It varies by owner, so ask before you book.'],
+      ['Can I take a hire car from Nairobi to Tanzania or Uganda?', 'Only with the owner\'s written permission. You will need the logbook or an authority letter from the owner, and COMESA Yellow Card insurance to cross the border. Many owners do not allow cross-border trips, so ask first.'],
+      ['What if there are no cars listed for the dates I need?', 'Fill in the car hire request form on this page. It goes to our car hire team on WhatsApp with the car, pick-up place, dates and budget, and they reply with cars that are available.'],
+      ['How do I list my car for hire in Nairobi?', 'Go to <a href="/hire-out-your-car/">Hire out your car</a>, add photos, set your price per day and available days, and choose a package from KSh 450. Customers WhatsApp or call you directly.'],
+    ];
+    const article = `
+<p>Looking for <b>car hire in Nairobi</b>? Buy Car in Kenya lists <b>cars for hire in Nairobi, Kenya</b> from private owners and car hire companies, from small town cars like the Toyota Vitz to Prados, Land Cruisers, Noahs and 14-seater vans. You see the price per day, where the car is and the days it is free, and you book directly with the owner on WhatsApp. If there is no car for your dates, send us a request and our team finds one for you.</p>
+<h2>How car hire in Nairobi works</h2>
+<ol><li><b>Choose a car.</b> Browse the cars for hire above and filter by price per day, body type, make, self drive or with driver, and the day you need it.</li>
+<li><b>WhatsApp the owner.</b> Tap WhatsApp on the listing. The message already names the car, so you can go straight to dates, pick-up place and price.</li>
+<li><b>Agree the terms.</b> Confirm the daily rate, deposit, mileage, fuel policy, delivery and return time.</li>
+<li><b>Collect the car.</b> Inspect it, sign the hire agreement and drive away, or meet your driver.</li></ol>
+<p>No car for your dates? Use the <b>request form</b> on this page. Choose the car, pick-up location, where you are going, number of days and your budget, and it goes to our car hire team on WhatsApp.</p>
+<h2>Car hire prices in Nairobi</h2>
+<p>Owners set their own prices. These are typical daily rates for cars for hire in Nairobi today:</p>
+${rateTable()}
+<p>For the cheapest car hire in Nairobi, hire for a week or a month instead of by the day, book early for December and Easter, and choose a fuel-saving car such as a Vitz, Demio, Fit or Axio for town driving. See the full <a href="/car-hire/prices/">car hire price list</a> and <a href="/car-hire/cheap/">cheap car hire in Nairobi</a>.</p>
+<h2>Self drive car hire in Nairobi</h2>
+<p>Self drive is the most popular way to hire a car in Nairobi: you get the car for the day, week or month and drive yourself. You need a valid driving licence, your ID and a refundable deposit. Many owners deliver the car to your home, hotel or office. Read more about <a href="/car-hire/self-drive/">self drive car hire</a> and the <a href="/car-hire/requirements/">requirements to hire a car in Kenya</a>.</p>
+<h2>Car hire with a driver in Nairobi</h2>
+<p>Do not want to drive in Nairobi traffic? Hire a car with a driver who knows the roads. It is the usual choice for <a href="/car-hire/airport-transfers/">airport transfers</a>, <a href="/car-hire/wedding-cars/">wedding cars</a>, <a href="/car-hire/corporate-events/">corporate and event transport</a>, funerals and visitors to Kenya. The driver's fee is usually added per day, plus meals and accommodation on trips outside Nairobi. See <a href="/car-hire/with-driver/">car hire with driver</a>.</p>
+<h2>Airport car hire: JKIA, Wilson and the SGR</h2>
+<p>Owners and car hire companies in Nairobi deliver cars to Jomo Kenyatta International Airport (JKIA), Wilson Airport and the SGR Nairobi terminus in Syokimau, and collect them when you leave. Share your flight or train time and the owner meets you at arrivals. The Nairobi Expressway gets you from JKIA to Westlands in about 20 minutes, but it is a toll road, so carry the toll or ask if the car has an e-toll tag.</p>
+<h2>Which car should you hire in Nairobi?</h2>
+<ul><li><b>Getting around town:</b> a <a href="/car-hire/model/toyota-vitz/">Toyota Vitz</a>, Mazda Demio or Honda Fit is cheap to hire, easy to park and light on fuel.</li>
+<li><b>Business and comfort:</b> a <a href="/car-hire/model/toyota-premio/">Toyota Premio</a>, Axio, Mark X or Mercedes. See <a href="/car-hire/luxury/">luxury and executive car hire</a>.</li>
+<li><b>Upcountry and rough roads:</b> an SUV such as a <a href="/car-hire/model/toyota-harrier/">Harrier</a>, RAV4, X-Trail or Forester handles murram and potholes.</li>
+<li><b>Safari:</b> a <a href="/car-hire/model/toyota-land-cruiser-prado/">Toyota Prado</a> or Land Cruiser for the Maasai Mara, Amboseli, Tsavo and Samburu. See <a href="/car-hire/4x4-safari/">4x4 and safari car hire</a>.</li>
+<li><b>Family and groups:</b> a Noah or Voxy seats 7 to 8, and a Hiace van 14. See <a href="/car-hire/vans-and-buses/">van and bus hire</a>.</li>
+<li><b>Moving goods:</b> a pickup, lorry or cargo van. See <a href="/car-hire/pickups-trucks/">pickup and lorry hire</a>.</li></ul>
+<h2>Where to hire a car in Nairobi</h2>
+<p>Cars for hire in Nairobi are listed across the city, including ${NAIROBI_AREAS}. Owners near you can often deliver within the hour. Hiring outside Nairobi? See car hire in <a href="/car-hire/mombasa/">Mombasa</a>, <a href="/car-hire/kisumu/">Kisumu</a>, <a href="/car-hire/nakuru/">Nakuru</a>, <a href="/car-hire/eldoret/">Eldoret</a> and <a href="/car-hire/thika/">Thika</a>.</p>
+<h2>Requirements to hire a car in Kenya</h2>
+${HIRE_DOCS}
+<h2>Driving a hire car in Nairobi: tips</h2>
+<ul><li><b>Plan around traffic.</b> Mombasa Road, Thika Road, Waiyaki Way and Ngong Road are slowest from 6:30 to 9:00am and 4:30 to 8:00pm.</li>
+<li><b>Parking.</b> Street parking in the CBD and many estates is paid through the Nairobi County app or by M-Pesa. Malls and offices have their own parking.</li>
+<li><b>Speed limits.</b> Keep to the posted limits, usually 50 km/h in town. Police checks and speed cameras are common on the highways.</li>
+<li><b>Carry the papers.</b> Keep your licence, ID and the hire agreement in the car, and check the insurance sticker is valid.</li>
+<li><b>Long trips.</b> Agree the route and mileage with the owner before driving upcountry or to the parks, and fuel up in towns.</li></ul>
+<h2>Hire a car in Nairobi safely</h2>
+${HIRE_SAFE}
+<h2>Own a car in Nairobi? Earn from it</h2>
+<p>Car owners and car hire companies can list cars for hire from KSh 450. Set your own price per day and available days, and customers WhatsApp or call you directly. <a href="/hire-out-your-car/">Hire out your car</a>.</p>`;
+    const words = article.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    const reqBox = hireRequest({ esc, title: 'Request a car on WhatsApp', text: 'Tell us the car, where and when. It goes to our car hire team on WhatsApp and a copy to our office. They reply with available cars and prices.' });
     const body = `<div class="wrap">${cr.html}
-<header class="page-head"><h1>Car hire in Kenya</h1><p>Hire a car by the day from car owners and car hire companies across Kenya. Self-drive or with a driver: see the daily rate and available days, then WhatsApp the owner to book.</p></header>
+<header class="page-head post-head"><span class="eyebrow">Car hire Nairobi</span><h1>Car Hire in Nairobi, Kenya</h1>
+<p>Cars for hire in Nairobi and across Kenya from owners and car hire companies. Self drive or with a driver, by the day, week or month. See the price per day, then WhatsApp the owner to book, or request a car and we find one for you.</p>
+<ul class="hire-facts"><li>From KES 2,500/day</li><li>Self drive or with driver</li><li>JKIA, Wilson & SGR pick-up</li><li>Book on WhatsApp</li></ul></header>
 <form class="market-filters" data-market-filters role="search">
-  <label class="field"><span>Search</span><input name="q" type="search" placeholder="e.g. Prado, Noah, Nairobi" autocomplete="off"></label>
+  <label class="field"><span>Search</span><input name="q" type="search" placeholder="e.g. Prado, Noah, Westlands" autocomplete="off"></label>
   <label class="field"><span>County</span><select name="county"><option value="">All Kenya</option>${opt(COUNTIES)}</select></label>
   <label class="field"><span>Make</span><select name="make"><option value="">Any make</option>${opt(makes)}</select></label>
   <label class="field"><span>Model</span><select name="model" disabled><option value="">Any model</option></select></label>
@@ -253,14 +314,33 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
 </form>
 <p class="results-bar small muted" data-market-count aria-live="polite">Loading cars for hire…</p>
 <div class="car-grid" data-market-grid></div>
-<div class="empty" data-market-empty hidden><h2 style="font-size:1.3rem">No cars for hire match yet</h2><p class="muted">Try a different search, or list your own car for hire and start earning.</p><a class="btn btn-primary" href="/hire-out-your-car/">List your car for hire</a></div>
+<div class="empty" data-market-empty hidden>${hireRequest({ esc, title: 'No car listed for this search? Request one on WhatsApp' })}<a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div>
 <p style="text-align:center;margin:24px 0 8px"><button class="btn btn-ghost" type="button" data-market-more hidden>Load more cars</button></p>
-<section class="block"><h2>Car hire by town</h2><ul class="chips link-chips">${seoLinks.hireTowns.map(([t, u]) => `<li><a class="chip" href="${u}">${esc(t)}</a></li>`).join('')}</ul></section>
+<div class="two-col post-layout" style="margin-top:32px">
+  <div>
+    <img class="post-hero" src="${hero}" alt="Car hire Nairobi: Toyota Land Cruiser Prado for hire in Nairobi, Kenya" title="Car hire in Nairobi, Kenya" width="1200" height="800" loading="lazy">
+    <p class="post-meta">By the ${site.name} team · Updated <time datetime="${updated}">${updatedText}</time> · ${Math.max(1, Math.round(words / 220))} min read</p>
+    <article class="prose post-body">${article}
+      <h2>Car hire Nairobi: FAQs</h2>${faqHtml(faq)}
+    </article>
+  </div>
+  <aside class="post-aside">${reqBox}
+    <div class="order-box"><h3 style="margin:0">Car hire by type</h3>${chipList(kwLinks.hire)}</div>
+  </aside>
+</div>
+<section class="block"><h2>Cars for hire by model</h2>${chipList(kwLinks.hireModels(cars))}</section>
+<section class="block" style="padding-top:0"><h2>Car hire by town</h2>${chipList(seoLinks.hireTowns.filter(([, u]) => u !== path))}</section>
 </div>
 <section class="block"><div class="wrap"><div class="cta-band"><div><h2>Own a car? Make money from it</h2><p>List it for hire from KSh 450 and people who need a car contact you directly.</p></div>
 <div class="btns"><a class="btn btn-light" href="/hire-out-your-car/">Hire out your car</a></div></div></div></section>
 <div data-page="browse" data-kind="hire"></div>${modelData}${script}`;
-    add(path, layout({ path, title: `Car Hire in Kenya: Self-Drive & With Driver | ${site.name}`, description: 'Car hire in Kenya from owners and car hire companies. Compare daily rates and available days in Nairobi, Mombasa, Kisumu and beyond, then WhatsApp to book.', body, priority: 0.9, jsonld: [cr.ld] }));
+    const ld = [cr.ld, faqLd(faq),
+      { '@context': 'https://schema.org', '@type': 'Article', headline: 'Car Hire in Nairobi, Kenya', description: 'Cars for hire in Nairobi, Kenya: prices per day, self drive and with driver, airport pick-up, requirements and tips.', image: [site.url + hero], dateModified: updated, inLanguage: 'en-KE', wordCount: words,
+        author: { '@type': 'Organization', name: site.name, url: site.url }, publisher: { '@id': site.url + '/#dealer' }, mainEntityOfPage: site.url + path },
+      { '@context': 'https://schema.org', '@type': 'Service', name: 'Car hire in Nairobi', serviceType: 'Car hire', url: site.url + path, provider: { '@id': site.url + '/#dealer' },
+        areaServed: [{ '@type': 'City', name: 'Nairobi' }, { '@type': 'Country', name: 'Kenya' }],
+        offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: 2500, highPrice: 40000, description: 'Indicative price per day, set by each owner' } }];
+    add(path, layout({ path, title: `Car Hire Nairobi: Cars for Hire in Nairobi, Kenya | ${site.name}`, description: 'Car hire in Nairobi from KES 2,500 a day. Cars for hire in Nairobi, Kenya: self drive or with driver, JKIA pick-up, SUVs, Prados and vans. WhatsApp to book.', body, image: hero, priority: 1, jsonld: ld }));
   }
 
   // ---------------------------------------------------------------- Hire out your car (landing for owners and car hire agents)
@@ -483,7 +563,7 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
 }
 
 // Home page block: latest cars from owners (filled in by market.js; hidden when there are none)
-export const homeMarket = ({ I }) => `
+export const homeMarket = ({ I, esc }) => `
 <section class="block" data-page="home-latest" hidden><div class="wrap">
   <div class="section-head"><div><h2>Latest cars for sale in Kenya</h2><p>Listed by private sellers and dealers across Kenya. WhatsApp or call the seller directly.</p></div><a class="link-arrow" href="/used-cars/">All cars for sale →</a></div>
   <div class="car-grid" data-market-grid></div>
@@ -491,7 +571,7 @@ export const homeMarket = ({ I }) => `
 <section class="block alt"><div class="wrap">
   <div class="section-head"><div><h2>Car hire in Kenya</h2><p data-mb-count>Self-drive and with driver, from owners and car hire companies.</p></div><a class="link-arrow" href="/car-hire/">All cars for hire →</a></div>
   <div data-market-block data-query="kind=hire" data-limit="6"><div class="car-grid" data-market-grid></div>
-  <div class="empty" data-mb-empty hidden><p class="muted" style="margin:0 0 12px">Own a car? Be among the first to list it for hire and start earning.</p><a class="btn btn-primary" href="/hire-out-your-car/">List your car for hire</a></div></div>
+  <div class="empty" data-mb-empty hidden>${hireRequest({ esc, title: 'Need a car for hire? Request one on WhatsApp' })}<a class="btn btn-ghost" href="/car-hire/">Car hire Nairobi</a> <a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div></div>
 </div></section>
 <section class="block"><div class="wrap"><div class="cta-band sell-band"><div><span class="eyebrow" style="color:#ffe6d9">Sell with us faster</span><h2>Selling your car? List it from KSh ${FROM}</h2><p>No brokers. No commission. Everything at your fingertips. Set your own price and buyers WhatsApp or call you directly.</p></div>
 <div class="btns"><a class="btn btn-light" href="/sell-your-car/">${I.car} Sell your car</a><a class="btn btn-dark" href="/hire-out-your-car/">Hire out your car</a></div></div></div></section>`;
