@@ -436,6 +436,8 @@
       }
       $('[data-user-email]', acct).textContent = user.email;
       $('[data-admin-link]', acct).hidden = !user.role;
+      // Staff login (footer -> /admin/ -> /account/?next=admin): back to the dashboard once signed in
+      if (user.role && new URLSearchParams(location.search).get('next') === 'admin') { location.replace('/admin/'); return; }
       if (h === '#new' || h === '#new-hire') { fillForm(null, h === '#new-hire' ? 'hire' : 'sale'); show('form'); return; }
       if (h.startsWith('#edit-')) {
         if (!mine.length) await loadMine().catch(() => {});
@@ -502,7 +504,7 @@
         if (!r.listings.length) box.innerHTML = '<p class="muted">Nothing here right now.</p>';
         const ed = $('[data-editors]', adm); ed.hidden = me.role !== 'admin'; if (r.editors) drawEditors(r.editors);
       } catch (err) {
-        msg.innerHTML = err.status === 401 ? 'Please <a href="/account/">sign in</a> with your admin or editor email first.' : esc(err.message);
+        msg.innerHTML = err.status === 401 ? 'Staff login: <a href="/account/?next=admin">sign in with your admin or editor email</a> (we email you a one-time code).' : esc(err.message);
       }
     }
     tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-status]'); if (!b) return; status = b.dataset.status; $$('[data-status]', tabs).forEach((x) => x.classList.toggle('on', x === b)); load(); });
