@@ -74,6 +74,7 @@ const I = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
   car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3v-5l2-5h14l2 5v5h-2M7 17h10"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3M10.5 18.5h3"/></svg>',
   logo: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0e2a3a"/><path d="M13 11h14M13 20h10M13 29h14M13 11v18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="29" cy="20" r="3" fill="#e0561a"/></svg>',
 };
 const BODY_PATH = {
@@ -145,10 +146,11 @@ ${body}
   <div class="foot-grid">
     <div class="foot-brand"><a class="logo" href="/">${I.logo}<span>${site.name}<small>Buy · Sell · Hire</small></span></a>
       <p>Buy, sell or hire a car in Kenya, all in one place. Browse <a href="/used-cars/">cars for sale</a> from private sellers and dealers, <a href="/car-hire/">hire a car</a> by the day, <a href="/sell-your-car/">sell your car</a> or <a href="/hire-out-your-car/">list your car for hire</a> and earn from it. No commission.</p>
-      <p><a class="btn btn-primary app-dl" href="/app/" data-install-app>📲 Download the app</a></p>
+      <p><a class="btn btn-primary app-dl" href="/app/" data-install-app>${I.phone} Download the app</a></p>
       <p>📞 <a href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a><br>✉️ <a href="mailto:${site.email}">${site.email}</a><br>📍 ${site.address}<br>🕘 ${site.hours}</p></div>
-    <div><h4>Car prices in Kenya</h4><ul>${cars.filter((c) => c.popular).slice(0, 8).map((c) => `<li><a href="/cars/${c.slug}/">${c.name}</a></li>`).join('')}</ul></div>
-    <div><h4>Browse</h4><ul>${Object.values(BODIES).map((b) => `<li><a href="/body-type/${b.slug}/">${b.plural}</a></li>`).join('')}${Object.values(FUELS).map((f) => `<li><a href="/fuel/${f.slug}/">${f.slug[0].toUpperCase() + f.slug.slice(1)} cars</a></li>`).join('')}</ul></div>
+    <div><h4>Car prices in Kenya</h4><ul>${cars.filter((c) => c.popular).slice(0, 8).map((c) => `<li><a href="/cars/${c.slug}/">${c.name}</a></li>`).join('')}</ul>
+      <h4 class="foot-sub">By fuel</h4><ul>${Object.values(FUELS).map((f) => `<li><a href="/fuel/${f.slug}/">${f.slug[0].toUpperCase() + f.slug.slice(1)} cars</a></li>`).join('')}</ul></div>
+    <div><h4>Body types</h4><ul>${Object.values(BODIES).map((b) => `<li><a href="/body-type/${b.slug}/">${b.plural}</a></li>`).join('')}</ul></div>
     <div><h4>Marketplace</h4><ul><li><a href="/used-cars/">Cars for sale</a></li><li><a href="/car-hire/">Car hire</a></li><li><a href="/sell-your-car/">Sell your car</a></li><li><a href="/hire-out-your-car/">Hire out your car</a></li><li><a href="/cars/">Car price guide</a></li><li><a href="/account/">My account</a></li><li><a href="/app/">Download the app</a></li><li><a href="/admin/" rel="nofollow">Staff login</a></li></ul></div>
     <div><h4>Company</h4><ul><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="/blog/">Blog & guides</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/credits/">Image credits</a></li><li><a href="/sitemap/">Sitemap</a></li></ul></div>
   </div>

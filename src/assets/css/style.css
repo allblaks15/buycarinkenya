@@ -313,6 +313,10 @@ footer.site a:hover { text-decoration: underline; }
 .foot-grid h4 { color: #fff; font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 12px; }
 .foot-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .foot-brand { grid-column: 1 / -1; }
+.foot-grid h4.foot-sub { margin-top: 22px; }
+.foot-grid > div { min-width: 0; }
+.foot-grid a { overflow-wrap: anywhere; }
+.foot-brand .app-dl { margin: 4px 0; }
 .foot-brand .logo { color: #fff; margin-bottom: 10px; }
 .foot-brand .logo small { color: #8b98a5; }
 .foot-legal { border-top: 1px solid #26313b; margin-top: 32px; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; font-size: .8rem; }
