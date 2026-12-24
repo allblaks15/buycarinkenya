@@ -429,4 +429,115 @@
     });
     send.message.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send.requestSubmit(); } });
   })();
+  // ---- Buyer access pass (KSh 350 for 7 days): unlocks sellers' WhatsApp and phone on car pages.
+  // Car pages never carry the seller's number; it comes from /api/access only with a valid pass.
+  (() => {
+    const FEE = 350; const PAYBILL = '880100'; const ACCOUNT = '747328';
+    const passExp = () => Number((/(?:^|; )bcik_pass_on=(\d+)/.exec(document.cookie) || [])[1] || 0);
+    const passOn = () => passExp() > Date.now();
+    const saved = () => { try { return JSON.parse(localStorage.getItem('bcik_access') || 'null'); } catch { return null; } };
+    const save = (v) => { try { v ? localStorage.setItem('bcik_access', JSON.stringify(v)) : localStorage.removeItem('bcik_access'); } catch {} };
+    const until = (t) => new Date(t).toLocaleString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const post = async (data) => { const r = await fetch('/api/access', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }); const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.error || 'Something went wrong. Please try again.'); return o; };
+    const boxes = () => document.querySelectorAll('[data-contact]');
+    const cache = {};
+    async function contact(box) {
+      const id = box.dataset.contact;
+      if (!cache[id]) {
+        const r = await fetch('/api/access?contact=' + encodeURIComponent(id), { credentials: 'same-origin' }); const o = await r.json().catch(() => ({}));
+        if (r.status === 402) { const e = new Error(o.error); e.need = true; throw e; }
+        if (!r.ok) throw new Error(o.error || 'Could not load the contact. Please try again.');
+        cache[id] = o;
+      }
+      const c = cache[id];
+      const wa = 'https://wa.me/' + c.phone + '?text=' + encodeURIComponent(box.dataset.waText || '');
+      const w = box.querySelector('[data-contact-wa]'); const t = box.querySelector('[data-contact-call]');
+      const link = (el, href, blank) => { if (!el || el.tagName === 'A') return; const a = document.createElement('a'); a.className = el.className; a.innerHTML = el.innerHTML; a.href = href; a.rel = 'nofollow noopener'; if (blank) a.target = '_blank'; [...el.attributes].forEach((x) => { if (x.name.startsWith('data-')) a.setAttribute(x.name, x.value); }); el.replaceWith(a); };
+      link(w, wa, true); link(t, 'tel:+' + c.phone, false);
+      const num = box.querySelector('[data-contact-num]'); if (num) num.textContent = 'Call ' + c.display;
+      const lock = box.querySelector('[data-contact-lock]'); if (lock) lock.innerHTML = '✅ Buyer access active' + (c.expires ? ' until ' + until(c.expires) : '') + '.';
+      return { wa, tel: 'tel:+' + c.phone };
+    }
+    const unlockAll = () => boxes().forEach((b) => contact(b).catch(() => {}));
+    if (passOn()) unlockAll();
+
+    // The pay / log in form (used in the pop-up and on /access/)
+    const formHtml = () => `<form class="access-form" data-access-form novalidate>
+      <ol class="pay-steps small"><li>M-Pesa › Lipa na M-Pesa › <b>Paybill</b></li><li>Business number <b class="num">${PAYBILL}</b>, account <b class="num">${ACCOUNT}</b></li><li>Amount <b class="num">KSh ${FEE}</b>, then enter your PIN</li></ol>
+      <label class="field"><span>Phone number you paid with</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" required></label>
+      <label class="field"><span>M-Pesa code</span><input name="mpesa" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="e.g. TLK4ABC12D" required></label>
+      <p class="error-msg small" data-access-error hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">Unlock seller contacts</button>
+      <p class="small muted" style="margin:0">Already paid? Enter the same phone and M-Pesa code to log in on this device.</p>
+      <div class="access-status" data-access-status hidden></div>
+    </form>`;
+    let modal; let want = null; let pollT = 0;
+    function openModal(action) {
+      want = action || null;
+      if (!modal) {
+        modal = document.createElement('div'); modal.className = 'access-modal'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Buyer access');
+        modal.innerHTML = `<div class="access-bg" data-access-close></div><div class="access-card"><button class="icon-btn access-x" type="button" data-access-close aria-label="Close">×</button>
+          <h2>Get buyer access: KSh ${FEE} for 7 days</h2><p class="muted small">See the WhatsApp and phone number of every seller and car hire owner on ${(window.EM && EM.name) || 'Buy Car in Kenya'} for 7 days.</p>${formHtml()}</div>`;
+        document.body.append(modal);
+        const s = saved(); if (s) { modal.querySelector('[name=phone]').value = s.phone; modal.querySelector('[name=mpesa]').value = s.mpesa; }
+      }
+      modal.hidden = false; document.body.classList.add('access-open'); modal.querySelector('[name=phone]').focus();
+    }
+    const closeModal = () => { if (modal) modal.hidden = true; document.body.classList.remove('access-open'); clearTimeout(pollT); };
+    const go = (u, blank) => { if (!u) return; if (blank) { const w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; } else location.href = u; };
+
+    async function submit(form, quiet) {
+      const err = form.querySelector('[data-access-error]'); const st = form.querySelector('[data-access-status]'); const btn = form.querySelector('button[type=submit]');
+      const phone = form.phone.value.trim(); const mpesa = form.mpesa.value.toUpperCase().replace(/\s/g, '');
+      err.hidden = true;
+      if (!/^(?:\+?254|0)?[17]\d{8}$/.test(phone.replace(/[\s-]/g, ''))) { err.textContent = 'Enter the phone number you paid with, e.g. 0712 345 678.'; err.hidden = false; return; }
+      if (!/^[A-Z0-9]{10}$/.test(mpesa)) { err.textContent = 'Enter the 10-character M-Pesa code from your payment message.'; err.hidden = false; return; }
+      btn.disabled = true;
+      try {
+        const r = await post({ action: 'unlock', phone, mpesa });
+        save({ phone, mpesa });
+        if (r.status === 'active') {
+          st.innerHTML = '✅ <b>Access active until ' + until(r.expires_at) + '.</b> You can now WhatsApp or call any seller.'; st.hidden = false;
+          clearTimeout(pollT); unlockAll(); document.dispatchEvent(new CustomEvent('access:on'));
+          if (want) { const box = want.box; const a = want.kind; want = null; try { const c = await contact(box); closeModal(); go(a === 'wa' ? c.wa : c.tel, a === 'wa'); } catch {} }
+        } else if (r.status === 'pending') {
+          st.innerHTML = '⏳ <b>Payment received for checking.</b> Your access starts as soon as we confirm the M-Pesa payment, usually within minutes during business hours. Keep this page open, or come back later and log in with the same phone and code.'; st.hidden = false;
+          clearTimeout(pollT); pollT = setTimeout(() => { if (!form.closest('[hidden]')) submit(form, true); }, 15000);
+        } else if (r.status === 'expired') {
+          save(null); st.innerHTML = 'Your access ended on ' + until(r.expires_at) + '. Pay KSh ' + FEE + ' again and enter the new M-Pesa code.'; st.hidden = false;
+        }
+      } catch (x) { if (!quiet) { err.textContent = x.message; err.hidden = false; } }
+      finally { btn.disabled = false; }
+    }
+    document.addEventListener('submit', (e) => { const f = e.target.closest('[data-access-form]'); if (f) { e.preventDefault(); submit(f); } });
+    document.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-access-close]')) return closeModal();
+      if (e.target.closest('[data-access-open]')) { e.preventDefault(); return openModal(); }
+      const btn = e.target.closest('button[data-contact-wa], button[data-contact-call]'); if (!btn) return;
+      const box = btn.closest('[data-contact]'); const kind = btn.hasAttribute('data-contact-wa') ? 'wa' : 'call';
+      // With a pass, the buttons turn into real links; this only runs before that
+      const w = kind === 'wa' && passOn() ? window.open('about:blank', '_blank') : null; if (w) w.opener = null;
+      try { const c = await contact(box); if (kind === 'wa') { if (w) w.location = c.wa; else location.href = c.wa; } else location.href = c.tel; }
+      catch (x) {
+        if (w) w.close();
+        if (x.need) { const s = saved(); if (s && !passOn()) { openModal({ box, kind }); submit(modal.querySelector('[data-access-form]'), true); } else openModal({ box, kind }); }
+        else alert(x.message);
+      }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal && !modal.hidden) closeModal(); });
+
+    // /access/ page: the same form inline, or the active pass with a log out button
+    const pageBox = document.querySelector('[data-access-page]');
+    if (pageBox) {
+      const draw = () => {
+        pageBox.innerHTML = passOn()
+          ? '<div class="access-status">✅ <b>Your buyer access is active until ' + until(passExp()) + '.</b> Open any car <a href="/used-cars/">for sale</a> or <a href="/car-hire/">for hire</a> and tap WhatsApp or Call.</div><p><button class="btn btn-ghost" type="button" data-access-logout>Log out on this device</button></p>'
+          : formHtml();
+        const s = saved(); const f = pageBox.querySelector('[data-access-form]'); if (f && s) { f.phone.value = s.phone; f.mpesa.value = s.mpesa; }
+      };
+      draw();
+      document.addEventListener('access:on', () => setTimeout(draw, 2500));
+      pageBox.addEventListener('click', async (e) => { if (e.target.closest('[data-access-logout]')) { await post({ action: 'logout' }).catch(() => {}); save(null); draw(); } });
+    }
+  })();
 })();

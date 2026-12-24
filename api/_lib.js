@@ -42,6 +42,9 @@ export const db = () => (ready ||= sql.transaction([
   sql`CREATE TABLE IF NOT EXISTS payments (reference text PRIMARY KEY, listing_id int NOT NULL, user_email text NOT NULL, package text NOT NULL, amount int NOT NULL,
     status text NOT NULL DEFAULT 'pending', created_at timestamptz NOT NULL DEFAULT now(), paid_at timestamptz)`,
   sql`CREATE TABLE IF NOT EXISTS editors (email text PRIMARY KEY, added_by text, created_at timestamptz NOT NULL DEFAULT now())`,
+  // Buyer access passes: KSh 350 for 7 days of seller contacts, confirmed by the admin (api/access.js)
+  sql`CREATE TABLE IF NOT EXISTS passes (id serial PRIMARY KEY, phone text NOT NULL, mpesa_code text UNIQUE NOT NULL, status text NOT NULL DEFAULT 'pending', created_at timestamptz NOT NULL DEFAULT now(), confirmed_at timestamptz, expires_at timestamptz)`,
+  sql`CREATE INDEX IF NOT EXISTS passes_phone_idx ON passes (phone)`,
   // Live chat: visitors chat with staff (admin and editors answer from /admin/chat/)
   sql`CREATE TABLE IF NOT EXISTS chats (id text PRIMARY KEY, name text NOT NULL, phone text, page text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
     last_sender text NOT NULL DEFAULT 'visitor', staff_seen_at timestamptz, closed boolean NOT NULL DEFAULT false)`,
@@ -198,7 +201,7 @@ export const publicListing = (l) => ({
   id: l.id, kind: l.kind || 'sale', slug: l.slug, url: listingPath(l), title: listingTitle(l), available_days: l.available_days || [], driver: l.driver, min_days: l.min_days, make: l.make, model: l.model, year: l.year, price: Number(l.price), mileage: l.mileage,
   fuel: l.fuel, transmission: l.transmission, body: l.body, engine_cc: l.engine_cc, colour: l.colour, condition: l.condition, location: l.location, county: l.county, estate: l.estate,
   description: l.description, seller_name: l.seller_name, seller_type: l.seller_type || 'Private seller', accident: l.accident, extras: l.extras || [], photos: l.photos, status: statusOf(l),
-  phone: statusOf(l) === 'active' ? l.phone : null, posted: l.approved_at || l.created_at,
+  posted: l.approved_at || l.created_at,
 });
 // Put a paid listing live for its package (used by admin approval and by Paystack payments)
 export async function activate(l, { pkg = l.package, ref = null } = {}) {

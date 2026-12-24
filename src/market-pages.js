@@ -260,7 +260,7 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
 <p>Looking for <b>car hire in Nairobi</b>? Buy Car in Kenya lists <b>cars for hire in Nairobi, Kenya</b> from private owners and car hire companies, from small town cars like the Toyota Vitz to Prados, Land Cruisers, Noahs and 14-seater vans. You see the price per day, where the car is and the days it is free, and you book directly with the owner on WhatsApp. If there is no car for your dates, send us a request and our team finds one for you.</p>
 <h2>How car hire in Nairobi works</h2>
 <ol><li><b>Choose a car.</b> Browse the cars for hire above and filter by price per day, body type, make, self drive or with driver, and the day you need it.</li>
-<li><b>WhatsApp the owner.</b> Tap WhatsApp on the listing. The message already names the car, so you can go straight to dates, pick-up place and price.</li>
+<li><b>WhatsApp the owner.</b> Tap WhatsApp on the listing. Seller contacts need <a href="/access/">buyer access</a>: KSh 350 for 7 days, for every car. The message already names the car, so you can go straight to dates, pick-up place and price.</li>
 <li><b>Agree the terms.</b> Confirm the daily rate, deposit, mileage, fuel policy, delivery and return time.</li>
 <li><b>Collect the car.</b> Inspect it, sign the hire agreement and drive away, or meet your driver.</li></ol>
 <p>No car for your dates? Use the <b>request form</b> on this page. Choose the car, pick-up location, where you are going, number of days and your budget, and pay the one-off KSh ${LEAD_FEE} request fee by M-Pesa. Once the payment is confirmed, our car hire team finds you a car and contacts you on WhatsApp.</p>

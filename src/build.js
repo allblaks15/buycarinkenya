@@ -165,7 +165,7 @@ ${ld}
   <button class="icon-btn drawer-close" type="button" aria-label="Close menu" data-close-drawer>${I.close}</button>
   <a href="/">Home</a>${MENU.map(([t, h, groups]) => groups
     ? `<details class="drawer-group"><summary>${t}</summary><a class="drawer-all" href="${h}">All ${t === 'Sell' ? 'selling' : t.toLowerCase()} →</a>${groups.map(([g, links]) => `<div class="label">${g}</div>${links.map(([lt, lu]) => `<a href="${lu}">${esc(lt)}</a>`).join('')}`).join('')}</details>`
-    : `<a href="${h}">${t}</a>`).join('')}<a href="/hire-out-your-car/">Hire Out Your Car</a><a href="/account/">My Account</a><a href="/app/">Download the App</a>
+    : `<a href="${h}">${t}</a>`).join('')}<a href="/hire-out-your-car/">Hire Out Your Car</a><a href="/account/">My Account</a><a href="/access/">Buyer Access (log in)</a><a href="/app/">Download the App</a>
   <div class="label">Help</div><a href="/contact/">Contact Us</a><a href="/about/">About Buy Car in Kenya</a>
   <button class="btn btn-wa" type="button" data-open-chat style="margin-top:14px">${I.chat} Chat with us</button>
 </nav></div>
@@ -181,7 +181,7 @@ ${body}
     <div><h4>Car prices in Kenya</h4><ul>${cars.filter((c) => c.popular).slice(0, 8).map((c) => `<li><a href="/cars/${c.slug}/">${c.name}</a></li>`).join('')}</ul>
       <h4 class="foot-sub">By fuel</h4><ul>${Object.values(FUELS).map((f) => `<li><a href="/fuel/${f.slug}/">${f.slug[0].toUpperCase() + f.slug.slice(1)} cars</a></li>`).join('')}</ul></div>
     <div><h4>Body types</h4><ul>${Object.values(BODIES).map((b) => `<li><a href="/body-type/${b.slug}/">${b.plural}</a></li>`).join('')}</ul></div>
-    <div><h4>Marketplace</h4><ul><li><a href="/used-cars/">Cars for sale</a></li><li><a href="/car-hire/">Car hire</a></li><li><a href="/sell-your-car/">Sell your car</a></li><li><a href="/hire-out-your-car/">Hire out your car</a></li><li><a href="/cars/">Car price guide</a></li><li><a href="/account/">My account</a></li><li><a href="/app/">Download the app</a></li><li><a href="/admin/" rel="nofollow">Staff login</a></li></ul></div>
+    <div><h4>Marketplace</h4><ul><li><a href="/used-cars/">Cars for sale</a></li><li><a href="/car-hire/">Car hire</a></li><li><a href="/access/">Buyer access (log in)</a></li><li><a href="/sell-your-car/">Sell your car</a></li><li><a href="/hire-out-your-car/">Hire out your car</a></li><li><a href="/cars/">Car price guide</a></li><li><a href="/account/">My account</a></li><li><a href="/app/">Download the app</a></li><li><a href="/admin/" rel="nofollow">Staff login</a></li></ul></div>
     <div><h4>Company</h4><ul><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="/blog/">Blog & guides</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/credits/">Image credits</a></li><li><a href="/sitemap/">Sitemap</a></li></ul></div>
   </div>
   <div class="foot-legal"><span>© ${YEAR} ${site.name}. All rights reserved.</span><span>Price guide figures are indicative. Sellers and car hire owners set their own prices.</span></div>
@@ -256,6 +256,7 @@ const stepsHtml = `<ol class="steps">${stepsList.map(([h, p]) => `<li><h3>${h}</
 
 const generalFaq = [
   ['How do I buy a car on Buy Car in Kenya?', 'Browse cars for sale, open a car to see its photos, mileage, accident history and price, then WhatsApp or call the seller. View the car, run an NTSA search and sign a sale agreement before paying.'],
+  ['Do I pay to contact sellers?', 'Browsing cars, photos and prices is free. To WhatsApp or call sellers and car hire owners, get <a href="/access/">buyer access</a>: KSh 350 by M-Pesa for 7 days, for every car on the site.'],
   ['How do I hire a car?', 'Browse car hire, compare prices per day, available days and self-drive or with-driver options, then tap WhatsApp to hire. Agree dates, deposit and pick-up directly with the owner.'],
   ['How much does it cost to list a car?', 'Cars for sale: 2 weeks KSh 450, 1 month KSh 950 or unlimited until sold KSh 1,350. Cars for hire: 1 week KSh 450, 2 weeks KSh 750 or 1 month KSh 950. Pay by M-Pesa.'],
   ['Do you charge commission?', 'No. You pay for your listing only and deal with buyers or customers directly.'],
@@ -283,7 +284,7 @@ const add = (path, html) => pages.push({ path, html });
 <h3>How to buy a car in Kenya on ${site.name}</h3>
 <ol><li><b>Search.</b> Filter <a href="/used-cars/">cars for sale</a> by make, model, body type, budget, year, fuel, transmission and county.</li>
 <li><b>Compare.</b> Open a few cars and compare price, mileage and condition. Our <a href="/cars/">car price guide</a> shows what recent units usually cost.</li>
-<li><b>Contact the seller.</b> Tap WhatsApp or Call. The message already names the car, so you can go straight to questions and viewing.</li>
+<li><b>Contact the seller.</b> Tap WhatsApp or Call. With <a href="/access/">buyer access</a> (KSh 350 for 7 days) you can contact every seller; the message already names the car.</li>
 <li><b>Inspect and verify.</b> See the car, test drive it, have a mechanic check it and run an NTSA logbook search on eCitizen.</li>
 <li><b>Pay and transfer.</b> Sign a sale agreement, pay by bank transfer or banker's cheque, and transfer the logbook on NTSA. See <a href="/sell-your-car/ntsa-logbook-transfer/">NTSA logbook transfer</a>.</li></ol>
 <h3>Car prices in Kenya: popular cars for sale</h3>
@@ -549,6 +550,12 @@ simplePage('/app/', `Download the ${site.name} app`, `Download the ${site.name} 
   <h2>iPhone and iPad (Safari)</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
   <h2>Computer (Chrome or Edge)</h2><ol><li>Click <b>Install the app</b> above, or the install icon at the right of the address bar.</li></ol>
   <p><a class="btn btn-ghost" href="/used-cars/">Cars for sale</a> <a class="btn btn-ghost" href="/car-hire/">Car hire</a></p>`, 0.6);
+simplePage('/access/', 'Buyer access', `Buyer Access: Seller Contacts for 7 Days, KSh 350 | ${site.name}`, `Get the WhatsApp and phone number of every car seller and car hire owner on ${site.name} for 7 days for KSh 350, paid by M-Pesa.`,
+  `<p>Car photos, prices and details are free to browse. To <b>WhatsApp or call the seller</b> of any car for sale, or the owner of any car for hire, get buyer access: <b>KSh 350 for 7 days</b>, for every car on ${site.name}.</p>
+  <div class="access-page" data-access-page><noscript>Please turn on JavaScript to get access.</noscript></div>
+  <h2>How it works</h2><ol><li>Pay <b>KSh 350</b> by M-Pesa: Lipa na M-Pesa › Paybill <b>880100</b>, account <b>747328</b>.</li><li>Enter the phone number you paid with and the M-Pesa code from your payment message.</li><li>We confirm your payment, usually within minutes during business hours (${site.hours}). Your 7 days start then.</li><li>Open any car <a href="/used-cars/">for sale</a> or <a href="/car-hire/">for hire</a> and tap WhatsApp or Call.</li></ol>
+  <h2>Log in on another phone or computer</h2><p>Enter the same phone number and M-Pesa code above. No password needed.</p>
+  <h2>Questions?</h2><p><button class="link-btn" type="button" data-open-chat>Chat with us</button>.</p>`, 0.5);
 simplePage('/contact/', 'Contact us', `Contact ${site.name}: Buy, Sell or Hire a Car`, `Chat with ${site.name} or email us about buying, selling or hiring a car in Kenya.`,
   `<p>Whether you want to buy, sell or hire a car, or need help with your listing, the fastest way to reach us is live chat. Tap Chat with us and our team replies here during business hours (${site.hours}).</p>
   <p><button class="btn btn-wa" type="button" data-open-chat>${I.chat} Chat with us</button></p>

@@ -619,3 +619,18 @@ body.chat-open .chat-fab { display: none; }
 @media (max-width: 859px) { .thread-open .chat-list { max-height: 180px; } }
 .chat-form.chat-send textarea { min-height: 44px; height: 44px; }
 .chat-thread .chat-form.chat-send textarea { height: 64px; }
+
+/* ---------- Buyer access pass ---------- */
+.access-modal { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 16px; }
+.access-modal[hidden] { display: none; }
+.access-bg { position: absolute; inset: 0; background: rgba(16, 24, 32, .55); }
+.access-card { position: relative; width: min(440px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 18px 50px rgba(16, 24, 32, .3); }
+.access-card h2 { font-size: 1.25rem; margin: 0 28px 6px 0; }
+.access-card > p { margin: 0 0 12px; }
+.access-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--muted); }
+.access-form { display: grid; gap: 10px; }
+.access-form .pay-steps { margin: 0; padding: 10px 12px 10px 30px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; }
+.access-status { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px; font-size: .95rem; }
+.access-page { max-width: 460px; margin: 18px 0 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.contact-box { display: grid; gap: 10px; }
+body.access-open { overflow: hidden; }

@@ -75,8 +75,12 @@ export async function GET(req) {
       <a class="btn btn-primary btn-block" href="${list[0]}">See ${hire ? 'cars for hire' : 'cars for sale'}</a>`
     : `<h2 style="font-size:1.15rem;margin:0">${hire ? 'Hire this car' : 'Contact the seller'}</h2>
       <p class="muted small" style="margin:0">${hire ? 'Agree dates, price and pick-up directly with the owner. No middleman.' : `${l.seller_type === 'Dealer' ? 'Deal directly with the dealer.' : 'Deal directly with the owner.'} No middleman, no commission.`}</p>
-      <a class="btn btn-wa btn-block" href="https://wa.me/${l.phone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener nofollow">${waIcon} ${hire ? 'WhatsApp to hire' : 'WhatsApp seller'}</a>
-      <a class="btn btn-ghost btn-block" href="tel:+${l.phone}" rel="nofollow">${phoneIcon} Call +${l.phone.replace(/^(\d{3})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4')}</a>
+      <!-- Seller contacts need a buyer access pass: market.js asks /api/access for the number (the page itself never carries it) -->
+      <div class="contact-box" data-contact="${l.id}" data-wa-text="${esc(msg)}">
+        <button class="btn btn-wa btn-block" type="button" data-contact-wa>${waIcon} ${hire ? 'WhatsApp to hire' : 'WhatsApp seller'}</button>
+        <button class="btn btn-ghost btn-block" type="button" data-contact-call>${phoneIcon} <span data-contact-num>Call ${hire ? 'the owner' : 'the seller'}</span></button>
+        <p class="small muted" style="margin:0" data-contact-lock>🔒 Seller contacts need buyer access: <b>KSh 350 for 7 days</b>, for every car for sale and for hire. <a href="/access/">Get access or log in</a></p>
+      </div>
       <div class="note small"><b>Stay safe:</b> ${hire ? 'meet at a safe place, inspect the car and its insurance, and get a written hire agreement before paying a deposit.' : 'view the car in person, check the logbook matches the seller\'s ID and run an NTSA search before paying any money.'}</div>`}
     </div>
     <div class="sell-promo">${hire ? '<b>Own a car?</b> Make money from it. <a href="/hire-out-your-car/">List it for hire from KSh 450 →</a>' : '<b>Selling a car?</b> List yours from KSh 450. <a href="/sell-your-car/">Sell with us →</a>'}</div>
