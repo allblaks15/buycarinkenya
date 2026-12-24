@@ -23,11 +23,14 @@ GOOD = re.compile(r'front|vorne|avant|frontal|\bf\b|3/4|three.quarter|fl\b', re.
 
 def get(params):
     url = API + '?' + urllib.parse.urlencode({**params, 'format': 'json'})
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
             with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
+                data = json.load(r)
+            if 'error' in data:  # e.g. cirrussearch-too-busy-error: wait and retry instead of reading it as "no results"
+                time.sleep(5 + attempt * 10); continue
+            return data
         except Exception as e:  # noqa
             time.sleep(2 + attempt * 3)
     raise RuntimeError('API failed: ' + url)
