@@ -16,7 +16,7 @@ const MAX_LEN = 1000;
 const MAX_MSGS = 300; // per chat
 const clean = (v, n) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ').trim().slice(0, n);
 const validId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{20,40}$/.test(id);
-const msgs = (chat, after = 0) => sql`SELECT id, sender, body, created_at FROM chat_messages WHERE chat_id = ${chat} AND id > ${Number(after) || 0} ORDER BY id LIMIT 200`;
+const msgs = (chat, after = 0) => sql`SELECT id::int AS id, sender, body, created_at FROM chat_messages WHERE chat_id = ${chat} AND id > ${Number(after) || 0} ORDER BY id LIMIT 200`;
 const inboxUrl = (id) => `${SITE.url}/admin/chat/#${id}`;
 const alert = (c, text, first) => notifyStaff(`${first ? 'New chat' : 'New chat message'} from ${c.name} on ${SITE.name}`,
   `${c.name}${c.phone ? ` (${c.phone})` : ''} wrote:\n\n${text}\n\nReply here: ${inboxUrl(c.id)}${c.page ? `\nPage: ${c.page}` : ''}\n\n${SITE.name}`).catch((e) => console.error('chat alert', e.message));

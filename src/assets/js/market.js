@@ -543,7 +543,7 @@
     }
     function addMsgs(ms) {
       for (const m of ms) {
-        if (m.id <= last) continue; last = m.id;
+        if (Number(m.id) <= last) continue; last = Number(m.id);
         const el = document.createElement('div'); el.className = 'chat-msg ' + (m.sender === 'staff' ? 'me' : 'staff');
         const p = document.createElement('p'); p.textContent = m.body; const t = document.createElement('time'); t.textContent = time(m.created_at);
         el.append(p, t); log.append(el);

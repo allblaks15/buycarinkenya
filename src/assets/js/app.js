@@ -373,7 +373,7 @@
     const showErr = (m) => { err.textContent = m || ''; err.hidden = !m; };
     const add = (list) => {
       for (const m of list) {
-        if (m.id <= last) continue; last = m.id;
+        if (Number(m.id) <= last) continue; last = Number(m.id);
         const el = document.createElement('div'); el.className = 'chat-msg ' + (m.sender === 'staff' ? 'staff' : 'me');
         const p = document.createElement('p'); p.textContent = m.body; const t = document.createElement('time'); t.textContent = (m.sender === 'staff' ? 'Buy Car in Kenya · ' : '') + time(m.created_at);
         el.append(p, t); log.append(el);
