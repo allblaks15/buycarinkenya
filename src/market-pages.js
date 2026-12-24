@@ -1,6 +1,6 @@
 import { seoLinks, NAIROBI_AREAS } from './seo-pages.js';
 import { kwLinks, rateTable, HIRE_SAFE, HIRE_DOCS } from './keyword-pages.js';
-import { hireRequest } from './hire-request.js';
+import { hireRequest, LEAD_FEE } from './hire-request.js';
 // Marketplace pages: owners sell their own cars. Data comes from /api/* at runtime (see api/).
 export const PAYMENT = { paybill: '880100', account: '747328' };
 // Keep in sync with PACKAGES in api/_lib.js
@@ -253,7 +253,7 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
       ['Can I pick up a hire car at JKIA?', 'Yes. Many owners deliver to JKIA, Wilson Airport and the SGR terminus in Syokimau, and collect the car there when you leave. Agree the delivery fee and your flight time when you book.'],
       ['Is there a minimum age to hire a car in Kenya?', 'Most owners ask self drive customers to be at least 23 to 25 years old and to have held a licence for two years or more. It varies by owner, so ask before you book.'],
       ['Can I take a hire car from Nairobi to Tanzania or Uganda?', 'Only with the owner\'s written permission. You will need the logbook or an authority letter from the owner, and COMESA Yellow Card insurance to cross the border. Many owners do not allow cross-border trips, so ask first.'],
-      ['What if there are no cars listed for the dates I need?', 'Fill in the car hire request form on this page. It goes to our car hire team on WhatsApp with the car, pick-up place, dates and budget, and they reply with cars that are available.'],
+      ['What if there are no cars listed for the dates I need?', `Fill in the car hire request form on this page with the car, pick-up place, dates and budget, and pay the one-off KSh ${LEAD_FEE} request fee to M-Pesa Paybill ${PAYMENT.paybill}. Once the payment is confirmed, our car hire team contacts you on WhatsApp with cars that are available.`],
       ['How do I list my car for hire in Nairobi?', 'Go to <a href="/hire-out-your-car/">Hire out your car</a>, add photos, set your price per day and available days, and choose a package from KSh 450. Customers WhatsApp or call you directly.'],
     ];
     const article = `
@@ -263,7 +263,7 @@ export function marketPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd,
 <li><b>WhatsApp the owner.</b> Tap WhatsApp on the listing. The message already names the car, so you can go straight to dates, pick-up place and price.</li>
 <li><b>Agree the terms.</b> Confirm the daily rate, deposit, mileage, fuel policy, delivery and return time.</li>
 <li><b>Collect the car.</b> Inspect it, sign the hire agreement and drive away, or meet your driver.</li></ol>
-<p>No car for your dates? Use the <b>request form</b> on this page. Choose the car, pick-up location, where you are going, number of days and your budget, and it goes to our car hire team on WhatsApp.</p>
+<p>No car for your dates? Use the <b>request form</b> on this page. Choose the car, pick-up location, where you are going, number of days and your budget, and pay the one-off KSh ${LEAD_FEE} request fee by M-Pesa. Once the payment is confirmed, our car hire team finds you a car and contacts you on WhatsApp.</p>
 <h2>Car hire prices in Nairobi</h2>
 <p>Owners set their own prices. These are typical daily rates for cars for hire in Nairobi today:</p>
 ${rateTable()}
@@ -296,7 +296,7 @@ ${HIRE_SAFE}
 <h2>Own a car in Nairobi? Earn from it</h2>
 <p>Car owners and car hire companies can list cars for hire from KSh 450. Set your own price per day and available days, and customers WhatsApp or call you directly. <a href="/hire-out-your-car/">Hire out your car</a>.</p>`;
     const words = article.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
-    const reqBox = hireRequest({ esc, title: 'Request a car on WhatsApp', text: 'Tell us the car, where and when. It goes to our car hire team on WhatsApp and a copy to our office. They reply with available cars and prices.' });
+    const reqBox = hireRequest({ esc, title: 'Request a car for hire', text: `Tell us the car, where and when. One-off request fee KSh ${LEAD_FEE}. Our car hire team finds available cars and contacts you on WhatsApp.` });
     const body = `<div class="wrap">${cr.html}
 <header class="page-head post-head"><span class="eyebrow">Car hire Nairobi</span><h1>Car Hire in Nairobi, Kenya</h1>
 <p>Cars for hire in Nairobi and across Kenya from owners and car hire companies. Self drive or with a driver, by the day, week or month. See the price per day, then WhatsApp the owner to book, or request a car and we find one for you.</p>
@@ -314,7 +314,7 @@ ${HIRE_SAFE}
 </form>
 <p class="results-bar small muted" data-market-count aria-live="polite">Loading cars for hire…</p>
 <div class="car-grid" data-market-grid></div>
-<div class="empty" data-market-empty hidden>${hireRequest({ esc, title: 'No car listed for this search? Request one on WhatsApp' })}<a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div>
+<div class="empty" data-market-empty hidden>${hireRequest({ esc, title: 'No car listed for this search? Request one' })}<a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div>
 <p style="text-align:center;margin:24px 0 8px"><button class="btn btn-ghost" type="button" data-market-more hidden>Load more cars</button></p>
 <div class="two-col post-layout" style="margin-top:32px">
   <div>
@@ -571,7 +571,7 @@ export const homeMarket = ({ I, esc }) => `
 <section class="block alt"><div class="wrap">
   <div class="section-head"><div><h2>Car hire in Kenya</h2><p data-mb-count>Self-drive and with driver, from owners and car hire companies.</p></div><a class="link-arrow" href="/car-hire/">All cars for hire →</a></div>
   <div data-market-block data-query="kind=hire" data-limit="6"><div class="car-grid" data-market-grid></div>
-  <div class="empty" data-mb-empty hidden>${hireRequest({ esc, title: 'Need a car for hire? Request one on WhatsApp' })}<a class="btn btn-ghost" href="/car-hire/">Car hire Nairobi</a> <a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div></div>
+  <div class="empty" data-mb-empty hidden>${hireRequest({ esc, title: 'Need a car for hire? Request one' })}<a class="btn btn-ghost" href="/car-hire/">Car hire Nairobi</a> <a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div></div>
 </div></section>
 <section class="block"><div class="wrap"><div class="cta-band sell-band"><div><span class="eyebrow" style="color:#ffe6d9">Sell with us faster</span><h2>Selling your car? List it from KSh ${FROM}</h2><p>No brokers. No commission. Everything at your fingertips. Set your own price and buyers WhatsApp or call you directly.</p></div>
 <div class="btns"><a class="btn btn-light" href="/sell-your-car/">${I.car} Sell your car</a><a class="btn btn-dark" href="/hire-out-your-car/">Hire out your car</a></div></div></div></section>`;

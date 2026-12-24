@@ -95,7 +95,7 @@ export function seoPages({ layout, add, site, esc, I, crumbs, faqHtml, faqLd, gr
   const market = (query, { title, empty = 'No cars listed here yet. New cars are added every day.', limit = 12, hireTown = '' } = {}) => hireTown ? `
 <section class="block" style="padding-top:8px"><div class="section-head"><div><h2>${title}</h2><p data-mb-count>Loading cars for hire…</p></div><a class="link-arrow" href="/car-hire/?${esc(query.replace('kind=hire&', ''))}">See all →</a></div>
   <div data-market-block data-query="${esc(query)}" data-limit="${limit}"><div class="car-grid" data-market-grid></div>
-  <div class="empty" data-mb-empty hidden>${hireRequest({ esc, town: hireTown, title: `Need a car in ${hireTown}? Request one on WhatsApp` })}<a class="btn btn-ghost" href="/car-hire/">All car hire</a> <a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div></div>
+  <div class="empty" data-mb-empty hidden>${hireRequest({ esc, town: hireTown, title: `Need a car in ${hireTown}? Request one` })}<a class="btn btn-ghost" href="/car-hire/">All car hire</a> <a class="btn btn-ghost" href="/hire-out-your-car/">List your car for hire</a></div></div>
 </section>` : `
 <section class="block" style="padding-top:8px"><div class="section-head"><div><h2>${title}</h2><p data-mb-count>Loading cars for sale…</p></div><a class="link-arrow" href="/used-cars/?${esc(query)}">See all →</a></div>
   <div data-market-block data-query="${esc(query)}" data-limit="${limit}"><div class="car-grid" data-market-grid></div>

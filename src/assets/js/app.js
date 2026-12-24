@@ -331,30 +331,34 @@
       s.innerHTML = successHtml(r, url, 'Order sent!');
     });
   });
-  // ---- Car hire request: WhatsApp the editors with the customer's details, and email a copy to the admin
-  document.addEventListener('submit', (e) => {
+  // ---- Car hire request: the customer pays the one-off request fee by M-Pesa and enters the code.
+  // The server emails the admin, who confirms the payment; then the request goes to the editors.
+  document.addEventListener('submit', async (e) => {
     const f = e.target.closest('[data-hire-form]'); if (!f) return;
     e.preventDefault();
     const v = (n) => (f.elements[n] && f.elements[n].value || '').trim();
     const err = f.querySelector('[data-hire-error]');
-    const missing = !v('place') ? 'pick-up location' : !v('name') ? 'name' : !/^[+\d][\d\s-]{8,}$/.test(v('phone')) ? 'phone number' : '';
-    if (missing) { err.textContent = 'Please add your ' + missing + '.'; err.hidden = false; (f.elements[missing === 'pick-up location' ? 'place' : missing === 'name' ? 'name' : 'phone']).focus(); return; }
+    const show = (msg, field) => { err.textContent = msg; err.hidden = false; if (field) f.elements[field].focus(); };
+    const code = v('mpesa').toUpperCase().replace(/\s/g, '');
+    if (!v('place')) return show('Please add the pick-up location.', 'place');
+    if (!v('name')) return show('Please add your name.', 'name');
+    if (!/^\+?\d[\d\s-]{8,}$/.test(v('phone'))) return show('Please add a valid phone number.', 'phone');
+    if (!/^[A-Z0-9]{10}$/.test(code)) return show('Pay the request fee, then enter the 10-character M-Pesa code (e.g. TLK4ABC12D).', 'mpesa');
     err.hidden = true;
-    const car = v('car') === 'Any car' ? 'a car' : v('car');
-    const date = v('from') ? new Date(v('from') + 'T00:00').toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    const days = v('days') ? v('days') + ' day' + (v('days') === '1' ? '' : 's') : '';
-    const lines = [f.dataset.msg + car + (days ? ' for ' + days : '') + '?', '',
-      '📍 Pick-up: ' + v('place'),
-      v('destination') ? '🗺️ Going to: ' + v('destination') : null,
-      date ? '📅 From: ' + date : null,
-      days ? '⏱️ Days: ' + days : null,
-      v('budget') !== 'Not sure' ? '💰 Budget: ' + v('budget') : null,
-      !/ or /.test(v('driver')) ? '🚗 Hire type: ' + v('driver') : null,
-      '', '👤 Name: ' + v('name'), '📞 Phone: ' + v('phone'), '🔗 ' + location.href].filter((x) => x !== null);
-    window.open('https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
-    const data = {}; for (const el of f.elements) if (el.name) data[el.name] = el.value;
-    data.from = date; data.days = days; data.page = location.href;
-    fetch('/api/hire-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), keepalive: true }).catch(() => {});
-    const btn = f.querySelector('button[type=submit]'); btn.lastChild.textContent = ' Sent. Open WhatsApp again';
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    const data = {}; for (const el of f.elements) if (el.name) data[el.name] = el.value.trim();
+    data.mpesa = code;
+    data.from = v('from') ? new Date(v('from') + 'T00:00').toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    data.days = v('days') ? v('days') + ' day' + (v('days') === '1' ? '' : 's') : '';
+    data.page = location.href;
+    try {
+      const res = await fetch('/api/hire-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
+      f.hidden = true;
+      const done = f.parentElement.querySelector('[data-hire-done]');
+      done.innerHTML = '<p><b>✅ Request received.</b></p><p class="small">We are confirming your M-Pesa payment (' + code + '). Once it is confirmed, our car hire team will contact you on WhatsApp at <b>' + data.phone.replace(/[<>&]/g, '') + '</b> with available cars and prices.</p>';
+      done.hidden = false;
+    } catch (x) { show(x.message); btn.disabled = false; }
   });
 })();
