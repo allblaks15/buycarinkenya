@@ -4,6 +4,7 @@
 import { V, J, U, JU, UJ, SA, ALL, SU, JSA, slugify } from './helpers.js';
 import { moreCars } from './more-cars.js';
 import { moreCars2 } from './more-cars-2.js';
+import { moreCars3 } from './more-cars-3.js';
 import { features } from './features.js';
 export { slugify };
 
@@ -329,13 +330,15 @@ const baseCars = [
     variants: [V('Cayenne 3.0 V6', 2995, 'Petrol', 340, '8-speed Tiptronic', 'AWD', '10 km/L', 11.0, 13.0), V('Cayenne S 2.9 V6 Twin-Turbo', 2894, 'Petrol', 440, '8-speed Tiptronic', 'AWD', '9 km/L', 13.0, 15.0), V('Cayenne E-Hybrid', 2995, 'Hybrid', 462, '8-speed Tiptronic', 'AWD', '40 km EV range', 13.5, 16.0), V('Cayenne GTS 4.0 V8', 3996, 'Petrol', 460, '8-speed Tiptronic', 'AWD', '8 km/L', 16.0, 19.0, 'Sport Chrono, PASM sport suspension, sports exhaust, Alcantara'), V('Cayenne Turbo 4.0 V8', 3996, 'Petrol', 550, '8-speed Tiptronic', 'AWD', '7.5 km/L', 18.0, 22.0, 'Air suspension, adaptive roof spoiler, 21" wheels'), V('Cayenne Coupe 3.0 V6', 2995, 'Petrol', 340, '8-speed Tiptronic', 'AWD', '10 km/L', 12.5, 14.5, 'Coupe roofline, fixed panoramic glass roof, adaptive rear spoiler')] },
 ];
 
-const MAKE_ORDER = ['Toyota', 'Lexus', 'Nissan', 'Mazda', 'Honda', 'Subaru', 'Mitsubishi', 'Suzuki', 'Daihatsu', 'Isuzu', 'Ford', 'Volkswagen', 'Mercedes-Benz', 'BMW', 'Audi', 'Land Rover', 'Jaguar', 'Volvo', 'Mini', 'Porsche', 'Hyundai', 'Kia', 'Tesla'];
-export const cars = [...baseCars, ...moreCars, ...moreCars2].map((c, i) => ({ ...c, _i: i }))
+const MAKE_ORDER = ['Toyota', 'Lexus', 'Nissan', 'Mazda', 'Honda', 'Subaru', 'Mitsubishi', 'Suzuki', 'Daihatsu', 'Isuzu', 'Ford', 'Volkswagen', 'Mercedes-Benz', 'BMW', 'Audi', 'Land Rover', 'Jaguar', 'Volvo', 'Mini', 'Porsche', 'Hyundai', 'Kia', 'Tesla',
+  'Peugeot', 'Renault', 'Skoda', 'Jeep', 'Alfa Romeo', 'Bentley', 'Rolls-Royce', 'Lamborghini', 'Maserati', 'BYD', 'Chery', 'Omoda', 'Haval', 'GWM', 'MG', 'Jetour', 'Changan', 'Geely', 'BAIC', 'JAC', 'Foton', 'Mahindra', 'Tata',
+  'Hino', 'UD Trucks', 'Scania', 'MAN', 'Sinotruk', 'Shacman', 'FAW', 'Iveco', 'Yutong', 'King Long'];
+export const cars = [...baseCars, ...moreCars, ...moreCars2, ...moreCars3].map((c, i) => ({ ...c, _i: i }))
   .sort((a, b) => MAKE_ORDER.indexOf(a.make) - MAKE_ORDER.indexOf(b.make) || a._i - b._i);
 
 for (const c of cars) {
   c.slug = slugify(`${c.make} ${c.model}`);
-  c.name = c.model.startsWith('Range Rover') ? c.model : `${c.make} ${c.model}`;
+  c.name = c.model.startsWith('Range Rover') || c.model.startsWith(c.make) ? c.model : `${c.make} ${c.model}`;
   c.fuels = [...new Set(c.variants.map((v) => v.fuel))];
   c.drives = [...new Set(c.variants.map((v) => v.drive))];
   c.priceFrom = Math.min(...c.variants.map((v) => v.price[0]));

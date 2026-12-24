@@ -20,7 +20,7 @@ export function makeRenderCar(h) {
     const vUrl = (x) => `${base}${x.id}/`;
     const multi = c.variants.length > 1;
     const forSale = `/used-cars/${c.slug}/`;
-    const forHire = `/car-hire/?make=${encodeURIComponent(c.make)}&model=${encodeURIComponent(c.model)}`;
+    const forHire = `/car-hire/model/${c.slug}/`;
 
     const faq = v ? [
       [`How much is the ${full} in Kenya?`, `A recent (${MIN_YEAR} or newer) ${full} sells for about ${range(...v.price)} in Kenya. Older and higher-mileage units cost less; the exact price depends on year, mileage and condition.`],

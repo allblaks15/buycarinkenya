@@ -20,6 +20,9 @@ const RATES = {
   van: ['14-seater van (Hiace), with driver', 8000, 13000],
   lux: ['Luxury MPV (Alphard, Vellfire, V-Class)', 15000, 28000],
   pickup: ['Pickup or double cab (Hilux, Ranger, D-Max)', 6000, 12000],
+  truck: ['Lorry or tipper, with driver (Canter, FRR, tipper)', 12000, 40000],
+  bus: ['Minibus or coach, with driver (Coaster, Rosa, coach)', 15000, 50000],
+  super: ['Super-luxury (Rolls-Royce, Bentley, Lamborghini), with chauffeur', 60000, 200000],
 };
 const kes = (n) => 'KES ' + n.toLocaleString('en');
 const rateRow = (k) => `<tr><td>${RATES[k][0]}</td><td>${kes(RATES[k][1])} – ${kes(RATES[k][2])}</td></tr>`;
@@ -138,7 +141,7 @@ const HIRE = [
     intro: 'Hire a pickup, a double cab, a canter lorry or a cargo van for house moves, deliveries, events and construction sites, self drive or with a driver and loaders.',
     body: `<h2>Which vehicle do you need?</h2><ul><li><b>Pickup or double cab</b> (Toyota Hilux, Ford Ranger, Isuzu D-Max): site visits, small loads and rough roads.</li><li><b>Cargo van</b> (Toyota Hiace, Nissan Caravan): deliveries and small house moves.</li><li><b>Canter lorry</b> (Mitsubishi Canter, Isuzu NKR/NQR): house moves and bulk goods.</li><li><b>Larger lorries</b> (Isuzu FRR/FVR, FAW): construction materials and long hauls.</li><li><b>Refrigerated vans</b> for fresh produce and events.</li></ul>
 <h2>For house moves</h2><p>Ask whether loaders and packing are included, how many trips are allowed, and agree the price for the full move, not just the vehicle.</p>
-<h2>Typical rates</h2>${rateTable(['pickup', 'van'])}`,
+<h2>Typical rates</h2>${rateTable(['pickup', 'van', 'truck', 'bus'])}`,
     faq: [['How much is pickup hire in Nairobi?', 'A pickup or double cab usually costs from about KES 6,000 a day; lorries are priced per trip or per day depending on size and distance.'],
       ['Can I hire a canter for moving house in Nairobi?', 'Yes. Owners hire out canters with a driver, and many can provide loaders. Agree a price for the whole move.'],
       ['Can I hire a double cab for a construction site?', 'Yes, by the day, week or month. Ask about long-term rates for projects.']] },
@@ -174,6 +177,24 @@ const HIRE_MODELS = [
   ['toyota-noah', 'mpv'], ['toyota-voxy', 'mpv'], ['nissan-serena', 'mpv'], ['toyota-alphard', 'lux'], ['toyota-vellfire', 'lux'],
   ['toyota-hiace', 'van'], ['toyota-hilux', 'pickup'], ['ford-ranger', 'pickup'],
 ];
+// Every other model in the guide gets a hire page too, with a rate class from its body type and price
+const hireClass = (c) => {
+  const p = c.priceFrom;
+  if (p >= 25 && !['Truck', 'Bus'].includes(c.body)) return 'super';
+  switch (c.body) {
+    case 'Hatchback': return p > 4 ? 'exec' : 'small';
+    case 'Sedan': return p < 2.6 ? 'saloon' : p < 12 ? 'exec' : 'v8';
+    case 'Station Wagon': return p < 4 ? 'saloon' : 'exec';
+    case 'SUV': return p < 4.5 ? 'suv' : p < 12 ? 'prado' : 'v8';
+    case 'MPV': return p > 5.5 ? 'lux' : 'mpv';
+    case 'Van': return 'van';
+    case 'Bus': return 'bus';
+    case 'Pickup': return 'pickup';
+    case 'Truck': return 'truck';
+    default: return p > 15 ? 'v8' : 'exec';
+  }
+};
+const hireList = (cars) => [...HIRE_MODELS, ...cars.filter((c) => !HIRE_MODELS.some(([s]) => s === c.slug)).map((c) => [c.slug, hireClass(c)])];
 const USE = {
   small: 'town driving, errands, students and anyone on a budget; it is cheap to hire and very cheap on fuel',
   saloon: 'business trips, families and upcountry travel; it is comfortable, roomy and economical',
@@ -183,6 +204,9 @@ const USE = {
   v8: 'VIP and protocol transport, weddings and luxury travel, usually with a chauffeur',
   mpv: 'families and small groups, airport runs and trips upcountry with luggage',
   lux: 'VIP guests, weddings and executive airport transfers, with lounge-style seats',
+  truck: 'moving goods, building materials, house moves and farm produce, usually with a driver',
+  bus: 'school trips, church groups, weddings, staff transport and tours, with a driver',
+  super: 'weddings, VIP arrivals and once-in-a-lifetime occasions, always with a professional chauffeur',
   van: 'tours, group transport, school and church trips, usually with a driver',
   pickup: 'construction sites, farms, moving goods and rough roads',
 };
@@ -379,7 +403,7 @@ export const kwLinks = {
   sell: P('/sell-your-car/', SELL),
   guides: P('/used-cars/', GUIDES),
   types: KW_TYPES.map((t) => [t.h1.replace(/ for sale.*$/, ''), `/used-cars/type/${t.slug}/`]),
-  hireModels: (cars) => HIRE_MODELS.map(([s]) => cars.find((c) => c.slug === s)).filter(Boolean).map((c) => [`${c.name} for hire`, `/car-hire/model/${c.slug}/`]),
+  hireModels: (cars, all = false) => (all ? hireList(cars) : HIRE_MODELS).map(([s]) => cars.find((c) => c.slug === s)).filter(Boolean).map((c) => [`${c.name} for hire`, `/car-hire/model/${c.slug}/`]),
 };
 
 // ---------------------------------------------------------------- page generator
@@ -403,7 +427,7 @@ ${related ? `<section class="block"><h2>${related[0]}</h2>${chips(related[1])}</
     add(path, layout({ path, title: `${title} | ${site.name}`, description: desc, body: html, priority, jsonld: [cr.ld, ...(faq?.length ? [faqLd(faq)] : [])] }));
   };
 
-  const hireLinks = kwLinks.hire; const modelLinks = kwLinks.hireModels(cars);
+  const hireLinks = kwLinks.hire; const modelLinks = kwLinks.hireModels(cars); const allModelLinks = kwLinks.hireModels(cars, true);
   for (const t of HIRE) {
     const path = `/car-hire/${t.slug}/`;
     page({ path, parent: ['Car hire', '/car-hire/'], crumb: t.crumb, h1: t.h1, title: t.title, desc: t.desc, intro: t.intro, hire: true,
@@ -411,13 +435,15 @@ ${related ? `<section class="block"><h2>${related[0]}</h2>${chips(related[1])}</
       related: ['More car hire', [...hireLinks.filter(([, u]) => u !== path), ...modelLinks.slice(0, 10)]] });
   }
 
-  for (const [slug, cls] of HIRE_MODELS) {
+  for (const [slug, cls] of hireList(cars)) {
     const c = cars.find((x) => x.slug === slug); if (!c) continue;
     const path = `/car-hire/model/${c.slug}/`;
     const econ = c.variants.map((v) => v.economy).filter(Boolean)[0];
     const [label, lo, hi] = RATES[cls];
     const faq = [[`How much is it to hire a ${c.name} in Nairobi?`, `A ${c.name} usually costs about ${kes(lo)} to ${kes(hi)} a day, less per day for weekly or monthly hire. Owners set their own prices; compare the listings above.`],
-      [`Is the ${c.name} available for self drive?`, `Many owners offer the ${c.name} for self drive as well as with a driver. Check each listing for self drive or with driver.`],
+      ...(['truck', 'bus'].includes(cls) ? [[`Does the ${c.name} come with a driver?`, `Usually yes. ${c.body === 'Bus' ? 'Buses' : 'Lorries and trucks'} are normally hired with the owner's driver, who holds the right licence class. Fuel, the driver's allowance and the route are agreed before you book.`]]
+        : cls === 'super' ? [[`Can I self drive a ${c.name}?`, `Rarely. Owners of super-luxury cars almost always supply their own chauffeur, and price by the event or the day.`]]
+        : [[`Is the ${c.name} available for self drive?`, `Many owners offer the ${c.name} for self drive as well as with a driver. Check each listing for self drive or with driver.`]]),
       [`Can I hire a ${c.name} for a trip upcountry?`, `Yes. Tell the owner your route and dates, and agree the mileage and fuel terms before you book.`]];
     page({ path, parent: ['Car hire', '/car-hire/'], crumb: `${c.name} for hire`, h1: `${c.name} for hire in Nairobi & Kenya`, hire: true, priority: 0.6,
       title: `${c.name} for Hire Nairobi: Daily Rates, Self Drive & With Driver`,
@@ -427,9 +453,10 @@ ${related ? `<section class="block"><h2>${related[0]}</h2>${chips(related[1])}</
       body: `<h2>Why hire a ${esc(c.name)}?</h2><p>${esc(c.blurb)} It is a good choice for ${USE[cls]}.</p>
 <div class="spec-table-wrap"><table class="spec-table"><tbody><tr><th>Body</th><td>${esc(c.body)}</td></tr><tr><th>Seats</th><td>${c.seats}</td></tr><tr><th>Fuel</th><td>${esc(c.fuels.join(', '))}</td></tr>${econ ? `<tr><th>Fuel economy</th><td>about ${esc(econ)} (varies by version and driving)</td></tr>` : ''}<tr><th>Typical daily rate</th><td>${kes(lo)} – ${kes(hi)}</td></tr></tbody></table></div>
 <p class="small muted">Rates are indicative for this class of car (${esc(label.split(' (')[0])}) in Kenya. Each owner sets their own price.</p>
+<h2>${esc(c.name)} specs</h2><div class="spec-table-wrap"><table class="spec-table"><thead><tr><th>Version</th><th>Engine</th><th>Power</th><th>Gearbox</th><th>Drive</th><th>Economy</th></tr></thead><tbody>${c.variants.map((v) => `<tr><td><a href="/cars/${c.slug}/${c.variants.length > 1 ? v.id + '/' : ''}">${esc(v.name)}</a></td><td>${v.cc ? (v.cc / 1000).toFixed(1) + 'L ' : ''}${esc(v.fuel)}</td><td>${v.hp} hp</td><td>${esc(v.trans)}</td><td>${esc(v.drive)}</td><td>${esc(v.economy)}</td></tr>`).join('')}</tbody></table></div>
 <h2>Hiring a ${esc(c.name)}</h2>${HIRE_DOCS}<h2>Hiring safely</h2>${HIRE_SAFE}
 <p>Thinking of buying one? See <a href="/used-cars/${c.slug}/">${esc(c.name)} for sale in Kenya</a> and the <a href="/cars/${c.slug}/">${esc(c.name)} price guide</a>.</p>`,
-      faq, related: ['Other cars for hire', modelLinks.filter(([, u]) => u !== path)] });
+      faq, related: ['Other cars for hire', [...allModelLinks.filter(([t, u]) => u !== path && t.startsWith(c.make + ' ')).slice(0, 12), ...modelLinks.filter(([, u]) => u !== path)].filter(([, u], i, a) => a.findIndex(([, x]) => x === u) === i).slice(0, 30)] });
   }
 
   const sellLinks = kwLinks.sell;

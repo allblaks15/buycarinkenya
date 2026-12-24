@@ -576,7 +576,7 @@ simplePage('/privacy/', 'Privacy policy', `Privacy Policy | ${site.name}`, `How 
     + sec('Cars for sale by budget', seoLinks.budgets) + sec('Cars for sale by type', seoLinks.types) + sec('Cars for sale by town', seoLinks.towns, 'towns') + sec('Buying & selling guides', seoLinks.guides)
     + sec('Cars for sale by model', cars.map((c) => [`${c.name} for sale in Kenya`, `/used-cars/${c.slug}/`]))
     + sec('Blog & price guides', [['All guides', '/blog/'], ...posts.map((p) => [p.crumb, `/blog/${p.slug}/`])])
-    + sec('Car hire by town', seoLinks.hireTowns, 'hire-towns') + sec('Car hire services', kwLinks.hire) + sec('Cars for hire by model', kwLinks.hireModels(cars), 'hire-models')
+    + sec('Car hire by town', seoLinks.hireTowns, 'hire-towns') + sec('Car hire services', kwLinks.hire) + sec('Cars for hire by model', kwLinks.hireModels(cars, true), 'hire-models')
     + sec('Selling your car', kwLinks.sell) + sec('Buying, finance & insurance guides', kwLinks.guides)
     + sec('Body types', Object.values(BODIES).map((b) => [b.plural, `/body-type/${b.slug}/`]))
     + sec('Fuel types', Object.entries(FUELS).map(([f, o]) => [`${f} cars`, `/fuel/${o.slug}/`]))
