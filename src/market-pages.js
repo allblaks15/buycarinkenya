@@ -538,10 +538,26 @@ ${HIRE_SAFE}
       body: oneKind.replace('data-page="account"', 'data-page="account" data-fixed-kind="hire"'), bar: 'none' }));
   }
 
+  // ---------------------------------------------------------------- Admin: live chat inbox (admin and editors)
+  add('/admin/chat/', layout({ path: '/admin/chat/', noindex: true, bar: 'none', title: `Chats | ${site.name}`, description: 'Live chat inbox.', body: `<div class="wrap account" data-page="admin-chat">
+<div class="account-head"><div><h1 style="font-size:1.8rem;margin:0">Chats</h1><p class="muted small" style="margin:4px 0 0">Visitors who tap <b>Chat with us</b>. New chats are also emailed to you. <a href="/admin/">← Admin dashboard</a></p></div></div>
+<p data-chat-msg class="muted"></p>
+<div class="chat-admin" data-chat-admin hidden>
+  <div class="chat-list" data-chat-list></div>
+  <section class="chat-thread" data-chat-thread hidden>
+    <header class="chat-thread-head" data-thread-head></header>
+    <div class="chat-log" data-thread-log aria-live="polite"></div>
+    <form class="chat-form chat-send" data-thread-reply><textarea name="message" rows="2" maxlength="1000" placeholder="Type your reply…" required></textarea><button class="btn btn-primary" type="submit">Send</button></form>
+    <p class="error-msg small" data-error hidden></p>
+  </section>
+  <p class="muted chat-empty" data-chat-pick>Choose a chat to reply.</p>
+</div>
+</div>${script}` }));
+
   // ---------------------------------------------------------------- Admin
   add('/admin/', layout({ path: '/admin/', noindex: true, bar: 'none', title: `Admin | ${site.name}`, description: 'Marketplace admin.', body: `<div class="wrap account" data-page="admin">
 <div class="account-head"><div><h1 style="font-size:1.8rem;margin:0">Marketplace admin</h1><p class="muted small" style="margin:4px 0 0">Confirm M-Pesa payments (Paybill ${pay.paybill}, account ${pay.account}) before cars go live.</p></div></div>
-<p class="btns" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0"><a class="btn btn-primary" href="/account/#new">+ Add car for sale</a><a class="btn btn-dark" href="/list-car-for-hire/">+ Add car for hire</a><a class="btn btn-ghost" href="/account/">My posted cars</a></p>
+<p class="btns" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0"><a class="btn btn-primary" href="/account/#new">+ Add car for sale</a><a class="btn btn-dark" href="/list-car-for-hire/">+ Add car for hire</a><a class="btn btn-ghost" href="/account/">My posted cars</a><a class="btn btn-wa" href="/admin/chat/">Chats <span class="count" data-chat-unread hidden></span></a></p>
 <p class="muted small" style="margin:6px 0 0">Cars you add as staff go live immediately, free, with no end date and no limit.</p>
 <p data-admin-msg class="muted"></p>
 <div class="chips admin-tabs" data-admin-tabs hidden>${[['pending_review', 'To confirm'], ['active', 'Live'], ['expired', 'Expired'], ['awaiting_payment', 'Unpaid'], ['rejected', 'Rejected'], ['sold', 'Sold'], ['all', 'All']].map(([v, t], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-status="${v}">${t} <span class="count" data-count="${v}"></span></button>`).join('')}</div>

@@ -361,4 +361,72 @@
       done.hidden = false;
     } catch (x) { show(x.message); btn.disabled = false; }
   });
+  // ---- Live chat ("Chat with us"). Nothing is fetched until the visitor opens the chat, so page views never touch the database.
+  (() => {
+    const panel = document.getElementById('chat-panel'); if (!panel) return;
+    const log = panel.querySelector('[data-chat-log]'); const start = panel.querySelector('[data-chat-start]'); const send = panel.querySelector('[data-chat-send]');
+    const err = panel.querySelector('[data-chat-error]'); const fab = document.querySelector('.chat-fab');
+    const KEY = 'bcik_chat';
+    let id = ''; try { id = localStorage.getItem(KEY) || ''; } catch { /* private mode */ }
+    let last = 0; let timer = 0; let wait = 4000;
+    const time = (d) => new Date(d).toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
+    const showErr = (m) => { err.textContent = m || ''; err.hidden = !m; };
+    const add = (list) => {
+      for (const m of list) {
+        if (m.id <= last) continue; last = m.id;
+        const el = document.createElement('div'); el.className = 'chat-msg ' + (m.sender === 'staff' ? 'staff' : 'me');
+        const p = document.createElement('p'); p.textContent = m.body; const t = document.createElement('time'); t.textContent = (m.sender === 'staff' ? 'Buy Car in Kenya · ' : '') + time(m.created_at);
+        el.append(p, t); log.append(el);
+      }
+      if (list.length) log.scrollTop = log.scrollHeight;
+      return list.some((m) => m.sender === 'staff');
+    };
+    const call = async (url, data) => {
+      const res = await fetch(url, data ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) } : {});
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(out.error || 'Something went wrong. Please try again.'); e.status = res.status; throw e; }
+      return out;
+    };
+    const reset = () => { id = ''; last = 0; try { localStorage.removeItem(KEY); } catch {} log.querySelectorAll('.chat-msg:not(:first-child)').forEach((n) => n.remove()); start.hidden = false; send.hidden = true; };
+    // Poll for replies only while the chat is open and the tab is visible; slow down when nothing happens
+    const poll = async () => {
+      clearTimeout(timer);
+      if (!id || panel.hidden || document.hidden) return;
+      try { const r = await call('/api/chat?id=' + encodeURIComponent(id) + '&after=' + last); wait = add(r.messages) ? 4000 : Math.min(wait * 1.5, 30000); }
+      catch (e) { if (e.status === 404) { reset(); return; } wait = 30000; }
+      timer = setTimeout(poll, wait);
+    };
+    const open = () => {
+      panel.hidden = false; document.body.classList.add('chat-open'); if (fab) fab.setAttribute('aria-expanded', 'true');
+      if (id) { start.hidden = true; send.hidden = false; wait = 4000; poll(); send.message.focus(); } else start.name.focus();
+    };
+    const close = () => { panel.hidden = true; document.body.classList.remove('chat-open'); clearTimeout(timer); if (fab) fab.setAttribute('aria-expanded', 'false'); };
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-chat]')) { e.preventDefault(); document.querySelectorAll('.drawer.open').forEach((d) => d.querySelector('[data-close-drawer]')?.click()); panel.hidden ? open() : close(); }
+      else if (e.target.closest('[data-close-chat]')) close();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) close(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !panel.hidden) { wait = 4000; poll(); } });
+    start.addEventListener('submit', async (e) => {
+      e.preventDefault(); showErr('');
+      const f = start.elements; if (!f.name.value.trim()) return showErr('Please add your name.'); if (!f.message.value.trim()) return showErr('Please type a message.');
+      const btn = start.querySelector('button'); btn.disabled = true;
+      try {
+        const r = await call('/api/chat', { action: 'start', name: f.name.value, phone: f.phone.value, message: f.message.value, website: f.website.value, page: location.href });
+        if (!r.id) return;
+        id = r.id; try { localStorage.setItem(KEY, id); } catch {}
+        add(r.messages); start.hidden = true; send.hidden = false;
+        const note = document.createElement('div'); note.className = 'chat-note'; note.textContent = 'Thanks! Our team has been notified and will reply here. Keep this page open, or come back later: your chat is saved on this device.'; log.append(note); log.scrollTop = log.scrollHeight;
+        wait = 4000; timer = setTimeout(poll, wait); send.message.focus();
+      } catch (x) { showErr(x.message); } finally { btn.disabled = false; }
+    });
+    send.addEventListener('submit', async (e) => {
+      e.preventDefault(); showErr('');
+      const t = send.message.value.trim(); if (!t) return;
+      const btn = send.querySelector('button'); btn.disabled = true;
+      try { const r = await call('/api/chat', { action: 'send', id, message: t, after: last }); send.message.value = ''; add(r.messages); wait = 4000; poll(); }
+      catch (x) { if (x.status === 404) { reset(); showErr(x.message); } else showErr(x.message); } finally { btn.disabled = false; }
+    });
+    send.message.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send.requestSubmit(); } });
+  })();
 })();

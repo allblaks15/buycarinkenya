@@ -69,6 +69,7 @@ const posts = blogPosts({ cars, site, YEAR, MIN_YEAR, M, range, esc }).sort((a, 
 
 // ---------------------------------------------------------------- icons
 const I = {
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm8.4-18.2A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.7c1.7.9 3.7 1.4 5.7 1.4 6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.4z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -121,11 +122,10 @@ function layout({ path, title, description, body, jsonld = [], image, bar = 'glo
   const ogImg = abs(image || mainImg('toyota-land-cruiser-prado'));
   const org = { '@context': 'https://schema.org', '@type': 'AutoDealer', '@id': abs('/#dealer'), name: site.name, url: site.url, slogan: site.tagline,
     description: `${site.name} is a car marketplace in Kenya: private sellers and dealers list cars for sale, and car owners and car hire companies list cars for hire.`,
-    knowsAbout: ['Buying a used car in Kenya', 'Selling a car in Kenya', 'Car hire in Kenya', 'Car prices in Kenya'], logo: abs('/assets/img/logo.png'), image: ogImg, telephone: site.phone, email: site.email, priceRange: 'KES 1M – 30M',
+    knowsAbout: ['Buying a used car in Kenya', 'Selling a car in Kenya', 'Car hire in Kenya', 'Car prices in Kenya'], logo: abs('/assets/img/logo.png'), image: ogImg, email: site.email, priceRange: 'KES 1M – 30M',
     address: { '@type': 'PostalAddress', addressLocality: 'Nairobi', addressCountry: 'KE' }, areaServed: { '@type': 'Country', name: 'Kenya' }, openingHours: 'Mo-Sa 08:00-18:00', sameAs: Object.values(site.social).filter(Boolean) };
   const ld = [org, ...jsonld].map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n');
   const cur = (p) => (path === p || (p !== '/' && path.startsWith(p)) ? ' aria-current="page"' : '');
-  const waGeneral = waLink(`Hi, I found you on ${site.name}.`);
   return `<!doctype html>
 <html lang="en-KE">
 <head>
@@ -152,7 +152,7 @@ ${ld}
 </head>
 <body class="has-bar bar-${bar}">
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span>Buy, sell or hire a car in Kenya <span class="hide-sm">· Private sellers, dealers & car hire</span></span><span><a href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a></span></div></div>
+<div class="topbar"><div class="wrap"><span>Buy, sell or hire a car in Kenya <span class="hide-sm">· Private sellers, dealers & car hire</span></span><span>${path.startsWith('/admin') ? '' : `<button class="topbar-chat" type="button" data-open-chat>${I.chat} Chat with us</button>`}</span></div></div>
 <header class="site"><div class="wrap">
   <a class="logo" href="/" aria-label="${site.name} home">${I.logo}<span>${site.name}<small>Buy · Sell · Hire</small></span></a>
   <nav class="main" aria-label="Main">${MENU.map(([t, h, groups]) => groups
@@ -167,7 +167,7 @@ ${ld}
     ? `<details class="drawer-group"><summary>${t}</summary><a class="drawer-all" href="${h}">All ${t === 'Sell' ? 'selling' : t.toLowerCase()} →</a>${groups.map(([g, links]) => `<div class="label">${g}</div>${links.map(([lt, lu]) => `<a href="${lu}">${esc(lt)}</a>`).join('')}`).join('')}</details>`
     : `<a href="${h}">${t}</a>`).join('')}<a href="/hire-out-your-car/">Hire Out Your Car</a><a href="/account/">My Account</a><a href="/app/">Download the App</a>
   <div class="label">Help</div><a href="/contact/">Contact Us</a><a href="/about/">About Buy Car in Kenya</a>
-  <a class="btn btn-wa" href="${waGeneral}" target="_blank" rel="noopener" style="margin-top:14px">${I.wa} Chat on WhatsApp</a>
+  <button class="btn btn-wa" type="button" data-open-chat style="margin-top:14px">${I.chat} Chat with us</button>
 </nav></div>
 <main id="main">
 ${body}
@@ -177,7 +177,7 @@ ${body}
     <div class="foot-brand"><a class="logo" href="/">${I.logo}<span>${site.name}<small>Buy · Sell · Hire</small></span></a>
       <p>Buy, sell or hire a car in Kenya, all in one place. Browse <a href="/used-cars/">cars for sale</a> from private sellers and dealers, <a href="/car-hire/">hire a car</a> by the day, <a href="/sell-your-car/">sell your car</a> or <a href="/hire-out-your-car/">list your car for hire</a> and earn from it. No commission.</p>
       <p><a class="btn btn-primary app-dl" href="/app/" data-install-app>${I.phone} Download the app</a></p>
-      <p>📞 <a href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a><br>✉️ <a href="mailto:${site.email}">${site.email}</a><br>📍 ${site.address}<br>🕘 ${site.hours}</p></div>
+      <p>💬 <button class="link-btn" type="button" data-open-chat>Chat with us</button><br>✉️ <a href="mailto:${site.email}">${site.email}</a><br>📍 ${site.address}<br>🕘 ${site.hours}</p></div>
     <div><h4>Car prices in Kenya</h4><ul>${cars.filter((c) => c.popular).slice(0, 8).map((c) => `<li><a href="/cars/${c.slug}/">${c.name}</a></li>`).join('')}</ul>
       <h4 class="foot-sub">By fuel</h4><ul>${Object.values(FUELS).map((f) => `<li><a href="/fuel/${f.slug}/">${f.slug[0].toUpperCase() + f.slug.slice(1)} cars</a></li>`).join('')}</ul></div>
     <div><h4>Body types</h4><ul>${Object.values(BODIES).map((b) => `<li><a href="/body-type/${b.slug}/">${b.plural}</a></li>`).join('')}</ul></div>
@@ -188,6 +188,20 @@ ${body}
 </div></footer>
 ${bar === 'global' ? `<div class="action-bar global"><a class="btn btn-primary" href="/sell-your-car/">${I.car} Sell with Us Faster</a></div>` : ''}
 <a class="import-float" href="/sell-your-car/">${I.car} Sell with Us Faster</a>
+${path.startsWith('/admin') ? '' : `<button class="chat-fab" type="button" data-open-chat aria-controls="chat-panel">${I.chat}<span>Chat with us</span></button>
+<section class="chat-panel" id="chat-panel" role="dialog" aria-label="Chat with us" hidden>
+  <header class="chat-head"><div><b>Chat with us</b><small>${site.name} team · ${site.hours}</small></div><button class="icon-btn" type="button" data-close-chat aria-label="Close chat">${I.close}</button></header>
+  <div class="chat-log" data-chat-log aria-live="polite"><div class="chat-msg staff"><p>Hi 👋 How can we help you buy, sell or hire a car?</p></div></div>
+  <form class="chat-form" data-chat-start novalidate>
+    <input name="name" maxlength="60" placeholder="Your name" autocomplete="name" required>
+    <input name="phone" type="tel" maxlength="20" placeholder="Phone (optional)" autocomplete="tel">
+    <textarea name="message" rows="2" maxlength="1000" placeholder="Type your message…" required></textarea>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn btn-primary btn-block" type="submit">Start chat</button>
+  </form>
+  <form class="chat-form chat-send" data-chat-send hidden><textarea name="message" rows="1" maxlength="1000" placeholder="Type your message…" required></textarea><button class="btn btn-primary" type="submit" aria-label="Send">Send</button></form>
+  <p class="error-msg small" data-chat-error hidden></p>
+</section>`}
 <script>window.EM=${JSON.stringify({ wa: site.whatsapp, name: site.name, url: site.url })}</script>
 <script src="/assets/js/app.js?v=${BUILD}" defer></script>
 </body>
@@ -505,7 +519,7 @@ for (const p of posts) {
     </article>
   </div>
   <aside class="post-aside">${blogOrderForm(p)}
-    <div class="order-box"><h3 style="margin:0">Contact us</h3><p class="muted small" style="margin:0">📞 <a href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a><br>✉️ <a href="mailto:${site.email}">${site.email}</a><br>🕘 ${site.hours}</p></div>
+    <div class="order-box"><h3 style="margin:0">Contact us</h3><p class="muted small" style="margin:0">💬 <button class="link-btn" type="button" data-open-chat>Chat with us</button><br>✉️ <a href="mailto:${site.email}">${site.email}</a><br>🕘 ${site.hours}</p></div>
   </aside>
 </div>
 <section class="block"><div class="section-head"><div><h2>Cars in this guide</h2><p>Open any car for versions, specs and prices in Kenya.</p></div><a class="link-arrow" href="/cars/">Car price guide →</a></div>${grid(featured)}</section>
@@ -535,10 +549,10 @@ simplePage('/app/', `Download the ${site.name} app`, `Download the ${site.name} 
   <h2>iPhone and iPad (Safari)</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
   <h2>Computer (Chrome or Edge)</h2><ol><li>Click <b>Install the app</b> above, or the install icon at the right of the address bar.</li></ol>
   <p><a class="btn btn-ghost" href="/used-cars/">Cars for sale</a> <a class="btn btn-ghost" href="/car-hire/">Car hire</a></p>`, 0.6);
-simplePage('/contact/', 'Contact us', `Contact ${site.name}: Buy, Sell or Hire a Car`, `Contact ${site.name} on WhatsApp, phone or email about buying, selling or hiring a car in Kenya.`,
-  `<p>Whether you want to buy, sell or hire a car, or need help with your listing, the fastest way to reach us is WhatsApp. Our team replies during business hours (${site.hours}).</p>
-  <p><a class="btn btn-wa" href="${waLink(`Hi ${site.name}, I have a question.`)}" target="_blank" rel="noopener">${I.wa} WhatsApp ${site.phone}</a></p>
-  <table class="spec kv" style="background:#fff;border:1px solid var(--line);border-radius:12px"><tbody><tr><th>Phone</th><td><a href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a></td></tr><tr><th>Email</th><td><a href="mailto:${site.email}">${site.email}</a></td></tr><tr><th>Location</th><td>${site.address}</td></tr><tr><th>Hours</th><td>${site.hours}</td></tr></tbody></table>
+simplePage('/contact/', 'Contact us', `Contact ${site.name}: Buy, Sell or Hire a Car`, `Chat with ${site.name} or email us about buying, selling or hiring a car in Kenya.`,
+  `<p>Whether you want to buy, sell or hire a car, or need help with your listing, the fastest way to reach us is live chat. Tap Chat with us and our team replies here during business hours (${site.hours}).</p>
+  <p><button class="btn btn-wa" type="button" data-open-chat>${I.chat} Chat with us</button></p>
+  <table class="spec kv" style="background:#fff;border:1px solid var(--line);border-radius:12px"><tbody><tr><th>Chat</th><td><button class="link-btn" type="button" data-open-chat>Chat with us</button></td></tr><tr><th>Email</th><td><a href="mailto:${site.email}">${site.email}</a></td></tr><tr><th>Location</th><td>${site.address}</td></tr><tr><th>Hours</th><td>${site.hours}</td></tr></tbody></table>
   <p style="margin-top:20px">Ready to list? <a href="/sell-your-car/">Sell your car</a> or <a href="/hire-out-your-car/">list it for hire</a>.</p>`);
 simplePage('/privacy/', 'Privacy policy', `Privacy Policy | ${site.name}`, `How ${site.name} uses the personal information you share when you list a car, sign in or contact us.`,
   `<p>When you list a car we collect your email address, name, phone number and the car details and photos you add. Your phone number is shown on your listing only while it is live, so buyers and customers can contact you. We use your email to send sign-in codes and updates about your listings.</p>

@@ -519,4 +519,73 @@
     $('[data-editor-list]', adm).addEventListener('click', async (e) => { const b = e.target.closest('[data-rm-editor]'); if (!b || !confirm(`Remove editor ${b.dataset.rmEditor}?`)) return; try { drawEditors((await api('/api/admin', { action: 'remove_editor', email: b.dataset.rmEditor })).editors); } catch (err) { showErr(ef.parentElement, err.message); } });
     load();
   }
+  // ---------- admin / editor: live chat inbox ----------
+  const chatPage = $('[data-page="admin-chat"]');
+  if (chatPage) {
+    const msg = $('[data-chat-msg]', chatPage); const wrap = $('[data-chat-admin]', chatPage); const list = $('[data-chat-list]', chatPage);
+    const thread = $('[data-chat-thread]', chatPage); const head = $('[data-thread-head]', chatPage); const log = $('[data-thread-log]', chatPage);
+    const reply = $('[data-thread-reply]', chatPage); const pick = $('[data-chat-pick]', chatPage);
+    let cur = ''; let last = 0; let tList = 0; let tThread = 0; let chats = [];
+    const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : day(d); };
+    const time = (d) => new Date(d).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const waNum = (p) => { const n = String(p || '').replace(/\D/g, ''); return n.startsWith('0') ? '254' + n.slice(1) : n; };
+    function drawList() {
+      const unread = chats.filter((c) => c.unread).length;
+      document.title = (unread ? '(' + unread + ') ' : '') + 'Chats | Buy Car in Kenya';
+      list.innerHTML = chats.length ? chats.map((c) => `<button type="button" class="chat-item${c.id === cur ? ' on' : ''}${c.unread ? ' unread' : ''}${c.closed ? ' closed' : ''}" data-chat="${esc(c.id)}"><span class="chat-item-top"><b>${esc(c.name)}</b><small>${ago(c.updated_at)}</small></span><span class="chat-item-last">${c.last_sender === 'staff' ? 'You: ' : ''}${esc((c.last || '').slice(0, 80))}</span></button>`).join('') : '<p class="muted small" style="padding:12px">No chats yet. When a visitor taps Chat with us, it appears here and you get an email.</p>';
+    }
+    async function loadList() {
+      clearTimeout(tList);
+      if (document.hidden) return;
+      try { chats = (await api('/api/chat?inbox=1')).chats; wrap.hidden = false; msg.textContent = ''; drawList(); }
+      catch (err) { msg.innerHTML = err.status === 401 ? 'Staff login: <a href="/account/?next=admin">sign in with your admin or editor email</a>, then come back to <a href="/admin/chat/">Chats</a>.' : esc(err.message); if (err.status === 401 || err.status === 403) return; }
+      tList = setTimeout(loadList, 10000);
+    }
+    function addMsgs(ms) {
+      for (const m of ms) {
+        if (m.id <= last) continue; last = m.id;
+        const el = document.createElement('div'); el.className = 'chat-msg ' + (m.sender === 'staff' ? 'me' : 'staff');
+        const p = document.createElement('p'); p.textContent = m.body; const t = document.createElement('time'); t.textContent = time(m.created_at);
+        el.append(p, t); log.append(el);
+      }
+      if (ms.length) log.scrollTop = log.scrollHeight;
+      return ms.length;
+    }
+    async function loadThread(first) {
+      clearTimeout(tThread);
+      if (!cur || document.hidden) return;
+      try {
+        const r = await api('/api/chat?chat=' + encodeURIComponent(cur) + '&after=' + last);
+        if (first) {
+          const c = r.chat;
+          head.innerHTML = `<div><b>${esc(c.name)}</b><small>${c.phone ? esc(c.phone) + ' · ' : ''}started ${time(c.created_at)}${c.page ? ` · <a href="${esc(c.page)}" target="_blank" rel="noopener">page</a>` : ''}</small></div><div class="btns">${c.phone ? `<a class="btn btn-wa" href="https://wa.me/${waNum(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn btn-ghost" type="button" data-chat-close="${c.closed ? 'reopen' : 'close'}">${c.closed ? 'Reopen' : 'Close chat'}</button></div>`;
+        }
+        addMsgs(r.messages);
+        const c = chats.find((x) => x.id === cur); if (c && c.unread) { c.unread = false; drawList(); }
+      } catch (err) { showErr(thread, err.message); }
+      tThread = setTimeout(() => loadThread(false), 4000);
+    }
+    function openChat(id) {
+      cur = id; last = 0; log.innerHTML = ''; head.innerHTML = ''; thread.hidden = false; pick.hidden = true; showErr(thread, '');
+      chatPage.classList.add('thread-open'); drawList(); loadThread(true); reply.message.focus();
+    }
+    list.addEventListener('click', (e) => { const b = e.target.closest('[data-chat]'); if (b) { history.replaceState(null, '', '#' + b.dataset.chat); openChat(b.dataset.chat); } });
+    head.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-chat-close]'); if (!b) return;
+      try { await api('/api/chat', { action: b.dataset.chatClose, chat: cur }); await loadList(); openChat(cur); } catch (err) { showErr(thread, err.message); }
+    });
+    reply.addEventListener('submit', async (e) => {
+      e.preventDefault(); const t = reply.message.value.trim(); if (!t || !cur) return;
+      const btn = $('button', reply); btn.disabled = true; showErr(thread, '');
+      try { addMsgs((await api('/api/chat', { action: 'reply', chat: cur, message: t, after: last })).messages); reply.message.value = ''; loadList(); }
+      catch (err) { showErr(thread, err.message); } finally { btn.disabled = false; }
+    });
+    reply.message.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reply.requestSubmit(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadList(); if (cur) loadThread(false); } });
+    loadList().then(() => { const h = location.hash.slice(1); if (h) openChat(h); });
+  }
+
+  // ---------- admin dashboard: unread chats badge ----------
+  const badge = $('[data-chat-unread]');
+  if (badge && $('[data-page="admin"]')) api('/api/chat?inbox=1').then((r) => { const n = r.chats.filter((c) => c.unread).length; if (n) { badge.textContent = n; badge.hidden = false; } }).catch(() => {});
 })();

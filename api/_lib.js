@@ -42,6 +42,12 @@ export const db = () => (ready ||= sql.transaction([
   sql`CREATE TABLE IF NOT EXISTS payments (reference text PRIMARY KEY, listing_id int NOT NULL, user_email text NOT NULL, package text NOT NULL, amount int NOT NULL,
     status text NOT NULL DEFAULT 'pending', created_at timestamptz NOT NULL DEFAULT now(), paid_at timestamptz)`,
   sql`CREATE TABLE IF NOT EXISTS editors (email text PRIMARY KEY, added_by text, created_at timestamptz NOT NULL DEFAULT now())`,
+  // Live chat: visitors chat with staff (admin and editors answer from /admin/chat/)
+  sql`CREATE TABLE IF NOT EXISTS chats (id text PRIMARY KEY, name text NOT NULL, phone text, page text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+    last_sender text NOT NULL DEFAULT 'visitor', staff_seen_at timestamptz, closed boolean NOT NULL DEFAULT false)`,
+  sql`CREATE TABLE IF NOT EXISTS chat_messages (id bigserial PRIMARY KEY, chat_id text NOT NULL REFERENCES chats(id) ON DELETE CASCADE, sender text NOT NULL, staff_email text, body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`,
+  sql`CREATE INDEX IF NOT EXISTS chat_messages_chat_idx ON chat_messages (chat_id, id)`,
+  sql`CREATE INDEX IF NOT EXISTS chats_updated_idx ON chats (updated_at DESC)`,
 ]).catch((e) => { ready = null; throw e; }));
 
 // ---------------------------------------------------------------- responses
